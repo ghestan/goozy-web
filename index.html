@@ -871,7 +871,6 @@
 
         async function toggleStaffMode() {
             if (!userRole) {
-                const inputPin = prompt('Masukkan PIN (1234 Owner / 2211 Aldi / 3322 Rani):');
                 if (!inputPin) return;
                 if (inputPin === '1234') { userRole = 'owner'; }
                 else {
