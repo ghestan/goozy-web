@@ -871,6 +871,7 @@
 
         async function toggleStaffMode() {
             if (!userRole) {
+                const inputPin = prompt('Masukkan PIN');
                 if (!inputPin) return;
                 if (inputPin === '1234') { userRole = 'owner'; }
                 else {
