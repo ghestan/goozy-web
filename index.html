@@ -970,29 +970,18 @@ ATURAN OUTPUT:
 Kembalikan HANYA JSON array valid tanpa markdown/teks lain. Format tiap objek:
 {"product_id": number_or_null, "product_name": "nama menu", "ingredient_id": number_or_null, "ingredient_name": "nama bahan", "jumlah_pakai": number}
 Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singkatan (misal: "susu" -> "Fresh Milk"/"Susu UHT"). Jika menu atau bahan belum ada di daftar, isi ID-nya dengan null.`;
-try {
-                const candidateModels = ['gemini-3.8-flash', 'gemini-3.8-flash-lite', 'gemini-2.5-flash-lite'];
-                let data = null, lastError = '';
 
-                for (const modelName of candidateModels) {
-                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: promptText }] }],
-                            generationConfig: { responseMimeType: 'application/json' }
-                        })
-                    });
-                    const json = await res.json();
-                    if (!json.error) {
-                        data = json;
-                        break;
-                    }
-                    lastError = json.error.message;
-                }
-
-                if (!data) throw new Error(lastError || 'Semua model sedang sibuk.');
-
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }],
+                        generationConfig: { responseMimeType: 'application/json' }
+                    })
+                });
+                const data = await res.json();
+                if (data.error) throw new Error(data.error.message);
                 const textOut = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
                 const parsed = JSON.parse(textOut.replace(/```json|```/g, '').trim());
                 if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Tidak ada resep yang terdeteksi.');
@@ -1026,6 +1015,71 @@ try {
                 btn.innerText = '✨ Analisa Resep dengan Gemini AI';
                 btn.disabled = false;
             }
+        }
+
+        async function simpanResepDariAI() {
+            const validRows = aiParsedRecipes
+                .filter(x => x.product_id && x.ingredient_id && x.jumlah_pakai > 0)
+                .map(x => ({ product_id: x.product_id, ingredient_id: x.ingredient_id, jumlah_pakai: Number(x.jumlah_pakai) }));
+
+            if (validRows.length === 0) return alert('Belum ada baris resep yang cocok untuk disimpan.');
+            const { error } = await db.from('recipes').insert(validRows);
+            if (error) return alert('Gagal simpan ke database: ' + error.message);
+
+            alert(`✅ Berhasil menyimpan ${validRows.length} komposisi resep sekaligus! HPP di tab Keuangan otomatis diperbarui.`);
+            resetAIResep();
+            loadAllData();
+        }
+
+        // --- MODE KASIR (KANTIN vs NORMAL) ---
+        function setPosMode(mode) {
+            posMode = mode;
+            const btnKantin = document.getElementById('btnModeKantin');
+            const btnNormal = document.getElementById('btnModeNormal');
+            const desc = document.getElementById('posModeDesc');
+            const cartSec = document.getElementById('cartSection');
+            const gridWrap = document.getElementById('posGridWrapper');
+            const btnScroll = document.getElementById('btnScrollCart');
+            const floatBtn = document.getElementById('floatingCartBtn');
+            const repeatBanner = document.getElementById('repeatOrderBanner');
+
+            if (mode === 'kantin') {
+                btnKantin.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-extrabold transition bg-sage text-sage-text shadow-sm border border-sage-dark';
+                btnNormal.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-extrabold transition bg-white text-stone-600 border border-cream-border';
+                desc.innerText = '⚡ Mode Kantin aktif: 1-Klik menu langsung catat Tunai & otomatis cetak stiker!';
+                cartSec.classList.add('hidden');
+                gridWrap.classList.remove('lg:col-span-2');
+                gridWrap.classList.add('lg:col-span-3');
+                if (btnScroll) btnScroll.classList.add('hidden');
+                if (floatBtn) floatBtn.classList.add('hidden');
+                if (repeatBanner && lastKantinOrder) repeatBanner.classList.remove('hidden');
+            } else {
+                btnNormal.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-extrabold transition bg-peri text-white shadow-sm';
+                btnKantin.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-extrabold transition bg-white text-stone-600 border border-cream-border';
+                desc.innerText = '📝 Mode Normal aktif: Bisa atur custom es/gula, isi nama, WA, dan keranjang.';
+                cartSec.classList.remove('hidden');
+                gridWrap.classList.remove('lg:col-span-3');
+                gridWrap.classList.add('lg:col-span-2');
+                if (btnScroll) btnScroll.classList.remove('hidden');
+                if (repeatBanner) repeatBanner.classList.add('hidden');
+            }
+            renderPOS();
+        }
+
+        function ulangiPesananKantin() {
+            if (!lastKantinOrder) return;
+            quickOrderKantin(lastKantinOrder.productId, lastKantinOrder.size);
+        }
+
+        function deduplicateProducts(rawList) {
+            const seen = new Set();
+            return (rawList || []).filter(p => {
+                const cleanKey = p.nama_produk.replace(/[^\w\s]/gi, '').trim().toLowerCase();
+                if (seen.has(cleanKey)) return false;
+                seen.add(cleanKey);
+                return true;
+            });
+        }
 
         async function loadPublicCatalog() {
             const { data } = await db.from('products').select('*').order('id');
