@@ -2019,20 +2019,23 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                         <b>${a.nama_karyawan}</b>${mapsLink}<br>
                         <span class="text-stone-400">${new Date(a.created_at).toLocaleString('id-ID')}</span>
                     </div>
-                    <div class="flex items-center gap-3 shrink-0">
+                    <div class="flex items-center gap-2.5 shrink-0">
                         <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-sage-light text-sage-text">${cleanStatus}</span>
                         <b>Rp ${a.gaji_harian.toLocaleString('id-ID')}</b>
+                        ${ownerMode ? `<button onclick="hapusAbsen(${a.id}, '${(a.nama_karyawan || '').replace(/'/g, "\\'")}')" title="Hapus Riwayat" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2 py-1 rounded-lg font-bold transition">🗑️</button>` : ''}
                     </div>
                 </div>
             `;}).join('');
         }
 
-        async function editNamaKaryawan(id, namaLama) {
-            if (!isOwner()) return;
-            const namaBaru = prompt(`Ganti nama karyawan "${namaLama}" menjadi:`, namaLama);
-            if (!namaBaru || !namaBaru.trim()) return;
-            await db.from('employees').update({ nama_karyawan: namaBaru.trim() }).eq('id', id);
-            showQuickToast('✅ Nama karyawan diperbarui!');
+        async function hapusAbsen(id, nama) {
+            if (!isOwner()) return alert('Hanya Owner yang dapat menghapus riwayat absen.');
+            const pin = prompt(`Verifikasi PIN Owner untuk menghapus riwayat absen "${nama}":`);
+            if (pin === null) return;
+            if (pin.trim() !== getOwnerPin()) return alert('❌ PIN Owner salah! Data tidak dihapus.');
+            const { error } = await db.from('attendances').delete().eq('id', id);
+            if (error) return alert('Gagal menghapus: ' + error.message);
+            showQuickToast('🗑️ Riwayat absen dihapus.');
             loadAllData();
         }
         async function gantiPinKaryawan(id, nama) {
