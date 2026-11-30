@@ -972,7 +972,7 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks lain. Format tiap objek:
 Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singkatan (misal: "susu" -> "Fresh Milk"/"Susu UHT"). Jika menu atau bahan belum ada di daftar, isi ID-nya dengan null.`;
 
             try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
