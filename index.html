@@ -970,18 +970,29 @@ ATURAN OUTPUT:
 Kembalikan HANYA JSON array valid tanpa markdown/teks lain. Format tiap objek:
 {"product_id": number_or_null, "product_name": "nama menu", "ingredient_id": number_or_null, "ingredient_name": "nama bahan", "jumlah_pakai": number}
 Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singkatan (misal: "susu" -> "Fresh Milk"/"Susu UHT"). Jika menu atau bahan belum ada di daftar, isi ID-nya dengan null.`;
-
             try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: promptText }] }],
-                        generationConfig: { responseMimeType: 'application/json' }
-                    })
-                });
-                const data = await res.json();
-                if (data.error) throw new Error(data.error.message);
+                const candidateModels = ['gemini-3.8-flash', 'gemini-3.8-flash-lite', 'gemini-2.5-flash-lite'];
+                let data = null, lastError = '';
+
+                for (const modelName of candidateModels) {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: promptText }] }],
+                            generationConfig: { responseMimeType: 'application/json' }
+                        })
+                    });
+                    const json = await res.json();
+                    if (!json.error) {
+                        data = json;
+                        break;
+                    }
+                    lastError = json.error.message;
+                }
+
+                if (!data) throw new Error(lastError || 'Semua model sedang sibuk.');
+
                 const textOut = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
                 const parsed = JSON.parse(textOut.replace(/```json|```/g, '').trim());
                 if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Tidak ada resep yang terdeteksi.');
@@ -1015,8 +1026,6 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                 btn.innerText = '✨ Analisa Resep dengan Gemini AI';
                 btn.disabled = false;
             }
-        }
-
         async function simpanResepDariAI() {
             const validRows = aiParsedRecipes
                 .filter(x => x.product_id && x.ingredient_id && x.jumlah_pakai > 0)
