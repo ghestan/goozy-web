@@ -521,9 +521,15 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                 <div id="employeeManagerList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2"></div>
             </div>
 
-            <div class="glass-panel p-5 rounded-3xl">
+           <div class="glass-panel p-5 rounded-3xl">
                 <h3 class="font-bold text-base mb-3 text-peri">Riwayat Absen & Titik GPS</h3>
                 <div id="attendanceList" class="divide-y divide-cream-border text-sm max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <div class="glass-panel p-5 rounded-3xl">
+                <h3 class="font-bold text-base mb-1 text-peri">💸 Rekap Gaji Mingguan (Senin – Jumat)</h3>
+                <p class="text-xs text-stone-500 mb-3">Otomatis menjumlahkan total gaji per karyawan setiap minggu kerja.</p>
+                <div id="weeklyPayrollList" class="space-y-3"></div>
             </div>
         </div>
 
@@ -2026,6 +2032,83 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                     </div>
                 </div>
             `;}).join('');
+
+            renderGajiMingguan();
+        }
+
+        async function hapusAbsen(id, nama) {
+            if (!isOwner()) return alert('Hanya Owner yang dapat menghapus riwayat absen.');
+            const pin = prompt(`Verifikasi PIN Owner untuk menghapus riwayat absen "${nama}":`);
+            if (pin === null) return;
+            if (pin.trim() !== getOwnerPin()) return alert('❌ PIN Owner salah! Data tidak dihapus.');
+            const { error } = await db.from('attendances').delete().eq('id', id);
+            if (error) return alert('Gagal menghapus: ' + error.message);
+            showQuickToast('🗑️ Riwayat absen dihapus.');
+            loadAllData();
+        }
+
+        function renderGajiMingguan() {
+            const container = document.getElementById('weeklyPayrollList');
+            if (!container) return;
+            if (attendances.length === 0) {
+                container.innerHTML = '<p class="text-xs text-stone-400">Belum ada data absen untuk dihitung.</p>';
+                return;
+            }
+
+            const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const weeks = {};
+
+            attendances.forEach(a => {
+                const d = new Date(a.created_at);
+                const day = d.getDay();
+                const diffToMon = day === 0 ? -6 : 1 - day;
+
+                const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon);
+                const friday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4);
+
+                const weekKey = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+                const labelPeriode = `${monday.getDate()} ${bulan[monday.getMonth()]} – ${friday.getDate()} ${bulan[friday.getMonth()]} ${friday.getFullYear()}`;
+
+                if (!weeks[weekKey]) {
+                    weeks[weekKey] = { label: labelPeriode, sortTime: monday.getTime(), totalMinggu: 0, karyawan: {} };
+                }
+
+                const nama = (a.nama_karyawan || 'Staff').trim();
+                if (!weeks[weekKey].karyawan[nama]) {
+                    weeks[weekKey].karyawan[nama] = { totalGaji: 0, hariKerja: 0 };
+                }
+                weeks[weekKey].karyawan[nama].totalGaji += Number(a.gaji_harian || 0);
+                if (Number(a.gaji_harian || 0) > 0) weeks[weekKey].karyawan[nama].hariKerja += 1;
+                weeks[weekKey].totalMinggu += Number(a.gaji_harian || 0);
+            });
+
+            const sortedKeys = Object.keys(weeks).sort((a, b) => weeks[b].sortTime - weeks[a].sortTime);
+
+            container.innerHTML = sortedKeys.map(key => {
+                const w = weeks[key];
+                const rows = Object.keys(w.karyawan).map(nama => {
+                    const k = w.karyawan[nama];
+                    return `
+                        <div class="flex justify-between items-center py-1.5 border-t border-cream-border/60 text-xs">
+                            <div>
+                                <b class="text-stone-800">${nama}</b>
+                                <span class="text-[10px] text-stone-500 ml-1">(${k.hariKerja} hari masuk)</span>
+                            </div>
+                            <b class="text-peri">Rp ${k.totalGaji.toLocaleString('id-ID')}</b>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="p-4 rounded-2xl glass-card space-y-2">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <span class="text-xs font-extrabold text-sage-text bg-sage-light px-3 py-1 rounded-full">📅 Senin, ${w.label} (Jumat)</span>
+                            <span class="text-xs font-extrabold text-stone-900">Total: Rp ${w.totalMinggu.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div class="pt-1">${rows}</div>
+                    </div>
+                `;
+            }).join('');
         }
 
         async function hapusAbsen(id, nama) {
