@@ -194,7 +194,12 @@
 
     <!-- ================= HALAMAN INTERNAL ================= -->
     <main id="staffView" class="hidden max-w-6xl mx-auto w-full px-4 py-6 flex-1 pb-24 lg:pb-8">
-        
+
+        <!-- Banner Mode View-Only untuk Karyawan -->
+        <div id="staffReadOnlyBanner" class="hidden bg-peri-light border border-peri/30 text-peri-dark p-3 rounded-2xl mb-4 text-xs font-bold flex items-center justify-between">
+            <span>👀 Mode Karyawan (View-Only): Kamu bisa melihat semua data laporan, stok & absen, tapi hanya Owner yang bisa mengubah/menghapus data.</span>
+        </div>
+
         <div id="lowStockAlert" class="hidden bg-red-50 border border-red-200 text-red-800 p-3.5 rounded-2xl mb-4 text-xs font-semibold flex items-center justify-between shadow-sm">
             <span id="lowStockText">⚠️ Perhatian: Beberapa bahan baku hampir habis!</span>
             <button onclick="switchTab('resep')" class="underline font-bold text-xs bg-white px-2.5 py-1 rounded-lg border">Cek Gudang</button>
@@ -213,13 +218,13 @@
             </div>
         </div>
 
-        <!-- Tab Navigation -->
+        <!-- Tab Navigation (Terbuka untuk Owner & Karyawan) -->
         <div class="flex gap-2 mb-5 p-1.5 glass-panel rounded-2xl overflow-x-auto w-fit max-w-full">
             <button onclick="switchTab('pos')" id="tab-pos" class="px-4 py-2 rounded-xl text-xs font-bold bg-peri text-white shadow-sm shrink-0 transition">🛒 Kasir (POS)</button>
-            <button onclick="switchTab('stok')" id="tab-stok" class="owner-only px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">📋 Daftar Menu</button>
-            <button onclick="switchTab('resep')" id="tab-resep" class="owner-only px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">🧪 Bahan, Resep & AI</button>
-            <button onclick="switchTab('absen')" id="tab-absen" class="owner-only px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">🕒 Absen & Gaji</button>
-            <button onclick="switchTab('rekap')" id="tab-rekap" class="owner-only px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">📊 Keuangan</button>
+            <button onclick="switchTab('stok')" id="tab-stok" class="px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">📋 Daftar Menu</button>
+            <button onclick="switchTab('resep')" id="tab-resep" class="px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">🧪 Bahan, Resep & AI</button>
+            <button onclick="switchTab('absen')" id="tab-absen" class="px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">🕒 Absen & Gaji</button>
+            <button onclick="switchTab('rekap')" id="tab-rekap" class="px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">📊 Keuangan</button>
         </div>
 
         <!-- 1. TAB KASIR -->
@@ -356,9 +361,9 @@
             </div>
         </div>
 
-        <!-- 2. TAB MENU (TAMBAH GRUP BARU, OPSI TANPA CUP, EDIT & DUPLIKAT) -->
+        <!-- 2. TAB MENU -->
         <div id="content-stok" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="glass-panel p-5 rounded-3xl h-fit">
+            <div class="owner-edit-box glass-panel p-5 rounded-3xl h-fit">
                 <h3 class="font-bold text-base mb-3 text-peri">Tambah Menu Baru</h3>
                 <form onsubmit="tambahProduk(event)" class="space-y-3 text-xs">
                     <div>
@@ -392,17 +397,17 @@
                     <button type="submit" class="w-full bg-peri hover:bg-peri-dark text-white font-bold py-2.5 rounded-full text-sm transition">+ Simpan Menu</button>
                 </form>
             </div>
-            <div class="md:col-span-2 glass-panel p-5 rounded-3xl">
+            <div id="stokListWrapper" class="md:col-span-2 glass-panel p-5 rounded-3xl">
                 <h3 class="font-bold text-base mb-1 text-peri">Daftar Menu Aktif</h3>
-                <p class="text-[11px] text-stone-500 mb-3">Gunakan <b>✏️ Edit</b> untuk ubah harga/nama, atau <b>📋 Duplikat</b> untuk menyalin menu beserta resepnya.</p>
+                <p class="text-[11px] text-stone-500 mb-3">Daftar harga & kategori menu aktif.</p>
                 <div id="stokList" class="divide-y divide-cream-border text-sm max-h-[500px] overflow-y-auto"></div>
             </div>
         </div>
 
         <!-- 3. TAB BAHAN, RESEP & GEMINI AI AUTO-RESEP -->
         <div id="content-resep" class="hidden space-y-6">
-            <!-- KOTAK INTEGRASI GEMINI AI AUTO-RESEP -->
-            <div class="glass-panel p-5 rounded-3xl border-2 border-peri/40 space-y-3">
+            <!-- KOTAK INTEGRASI GEMINI AI AUTO-RESEP (HANYA OWNER) -->
+            <div class="owner-edit-box glass-panel p-5 rounded-3xl border-2 border-peri/40 space-y-3">
                 <div class="flex flex-wrap justify-between items-center gap-2">
                     <div>
                         <span class="text-[10px] font-extrabold uppercase tracking-wider bg-peri-light text-peri px-2.5 py-0.5 rounded-full">✨ Powered by Gemini AI</span>
@@ -428,7 +433,6 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                     </button>
                 </div>
 
-                <!-- Pratinjau Hasil Gemini AI -->
                 <div id="aiPreviewBox" class="hidden bg-white p-4 rounded-2xl border border-cream-border space-y-3">
                     <div class="flex justify-between items-center">
                         <p class="text-xs font-extrabold text-peri">🔍 Hasil Analisa Gemini (<span id="aiMatchCount">0</span> Siap Disimpan):</p>
@@ -447,8 +451,8 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                             <h3 class="font-bold text-base text-peri">Gudang Bahan Baku</h3>
                             <button onclick="bukaModalWaste()" class="text-[11px] bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1 rounded-xl font-bold">🗑️ + Catat Waste / Tester</button>
                         </div>
-                        <p class="text-[11px] text-stone-500 mb-3">Klik tombol <b>+ Restock</b> pada bahan di bawah untuk menambah stok gudang.</p>
-                        <form onsubmit="tambahBahan(event)" class="space-y-2.5">
+                        <p class="text-[11px] text-stone-500 mb-3">Stok bahan baku real-time yang otomatis terpotong setiap transaksi.</p>
+                        <form onsubmit="tambahBahan(event)" class="owner-edit-box space-y-2.5 mb-4">
                             <input type="text" id="ingNama" required placeholder="Nama Bahan (Susu UHT, Matcha Powder, dll)" class="w-full px-3.5 py-2 rounded-xl text-xs glass-input">
                             <div class="grid grid-cols-3 gap-2">
                                 <select id="ingSatuan" class="px-3 py-2 rounded-xl text-xs glass-input">
@@ -461,21 +465,21 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                             </div>
                             <button type="submit" class="w-full bg-peri hover:bg-peri-dark text-white font-bold py-2 rounded-full text-xs transition">+ Simpan Bahan Baru</button>
                         </form>
-                        <div id="ingredientList" class="divide-y divide-cream-border text-xs mt-4 max-h-80 overflow-y-auto pr-1"></div>
+                        <div id="ingredientList" class="divide-y divide-cream-border text-xs max-h-80 overflow-y-auto pr-1"></div>
                     </div>
 
                     <div class="glass-panel p-5 rounded-3xl">
                         <h3 class="font-bold text-base mb-1 text-red-700">🗑️ Riwayat Waste / Tester / Spillage</h3>
-                        <p class="text-[11px] text-stone-500 mb-3">Catatan bahan tumpah, basi (lewat masa simpan chiller), salah racik, atau tester.</p>
+                        <p class="text-[11px] text-stone-500 mb-3">Catatan bahan tumpah, basi, salah racik, atau tester.</p>
                         <div id="wasteLogList" class="divide-y divide-cream-border text-xs max-h-60 overflow-y-auto"></div>
                     </div>
                 </div>
 
                 <div class="space-y-5">
                     <div class="glass-panel p-5 rounded-3xl">
-                        <h3 class="font-bold text-base mb-1 text-peri">Rakit Resep Manual & Analisa HPP</h3>
+                        <h3 class="font-bold text-base mb-1 text-peri">Resep & Analisa HPP</h3>
                         <p class="text-[11px] text-stone-500 mb-3">Aturan Large Otomatis: Bubuk +5gr, Susu +20ml, Sirup +10ml, Kopi +15ml, SKM +5gr | Add-on +10gr.</p>
-                        <form onsubmit="tambahResep(event)" class="space-y-2.5">
+                        <form onsubmit="tambahResep(event)" class="owner-edit-box space-y-2.5 mb-4">
                             <select id="recProduct" required class="w-full px-3.5 py-2 rounded-xl text-xs glass-input font-semibold"></select>
                             <div class="grid grid-cols-2 gap-2">
                                 <select id="recIngredient" required class="w-full px-3.5 py-2 rounded-xl text-xs glass-input"></select>
@@ -483,26 +487,42 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                             </div>
                             <button type="submit" class="w-full bg-sage hover:bg-sage-dark text-sage-text font-bold py-2 rounded-full text-xs transition">+ Sambungkan ke Resep</button>
                         </form>
-                        <div id="recipeList" class="space-y-2.5 text-xs mt-4 max-h-[520px] overflow-y-auto pr-1"></div>
+                        <div id="recipeList" class="space-y-2.5 text-xs max-h-[520px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 4. TAB ABSEN -->
+        <!-- 4. TAB ABSEN, LOKASI GPS & KEAMANAN PIN OWNER -->
         <div id="content-absen" class="hidden space-y-6">
+            <!-- Pengaturan Lokasi GPS Booth & PIN Owner (Hanya Owner) -->
+            <div class="owner-edit-box glass-panel p-5 rounded-3xl border-2 border-sage/60 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="font-bold text-base text-peri">📍 Pengaturan Lokasi GPS Absensi & PIN Owner</h3>
+                        <p id="boothLocationInfo" class="text-xs text-stone-600 mt-1">Memuat status lokasi...</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setLokasiBoothSekarang()" class="px-3.5 py-2 bg-sage hover:bg-sage-dark text-sage-text text-xs font-bold rounded-full shadow-sm transition">📍 Set Lokasi Saat Ini</button>
+                        <button id="btnHapusLokasi" onclick="hapusLokasiBooth()" class="hidden px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold rounded-full transition">✕ Reset Lokasi</button>
+                        <button onclick="gantiPinOwner()" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-full shadow-sm transition">🔐 Ganti PIN Owner</button>
+                    </div>
+                </div>
+            </div>
+
             <div class="glass-panel p-5 rounded-3xl">
-                <div class="flex justify-between items-center mb-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                     <div>
                         <h3 class="font-bold text-base text-peri">Kelola Karyawan & PIN</h3>
                         <p class="text-xs text-stone-500">Jam 06:00–07:45 (Rp 75K) | Telat potong Rp 15K (Rp 60K) | Izin potong Rp 75K (Rp 0).</p>
                     </div>
-                    <button onclick="tambahKaryawanBaru()" class="px-3.5 py-2 bg-peri text-white text-xs font-bold rounded-full">+ Tambah Karyawan</button>
+                    <button onclick="tambahKaryawanBaru()" class="owner-edit-box px-3.5 py-2 bg-peri hover:bg-peri-dark text-white text-xs font-bold rounded-full transition">+ Tambah Karyawan</button>
                 </div>
-                <div id="employeeManagerList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+                <div id="employeeManagerList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2"></div>
             </div>
+
             <div class="glass-panel p-5 rounded-3xl">
-                <h3 class="font-bold text-base mb-3 text-peri">Riwayat Absen</h3>
+                <h3 class="font-bold text-base mb-3 text-peri">Riwayat Absen & Titik GPS</h3>
                 <div id="attendanceList" class="divide-y divide-cream-border text-sm max-h-96 overflow-y-auto"></div>
             </div>
         </div>
@@ -520,14 +540,14 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                 </div>
             </div>
 
-            <!-- PERINGATAN ANTI-BOCOR MODAL: MENU LAKU TANPA HPP -->
+            <!-- PERINGATAN ANTI-BOCOR MODAL -->
             <div id="missingHppAlert" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-900 p-4 rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
                 <div>
                     <p class="font-extrabold">⚠️ Perhatian: Ada Menu Laku yang HPP-nya Masih Rp 0!</p>
                     <p id="missingHppList" class="mt-0.5 font-semibold text-amber-800"></p>
                     <p class="text-[10px] text-amber-700 mt-0.5">Omzet Bersih bisa terlihat lebih besar dari aslinya sebelum resep menu di atas diinput.</p>
                 </div>
-                <button onclick="switchTab('resep')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shrink-0 transition">✨ Input Resep via AI</button>
+                <button onclick="switchTab('resep')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shrink-0 transition">✨ Cek Resep</button>
             </div>
 
             <!-- Ringkasan Nominal Keuangan -->
@@ -622,8 +642,8 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                     <div id="transaksiList" class="divide-y divide-cream-border text-sm max-h-96 overflow-y-auto"></div>
                 </div>
                 <div class="glass-panel p-5 rounded-3xl">
-                    <h3 class="font-bold text-base mb-2 text-peri">Catat Pengeluaran</h3>
-                    <form onsubmit="tambahPengeluaran(event)" class="space-y-2 mb-4">
+                    <h3 class="font-bold text-base mb-2 text-peri">Pengeluaran</h3>
+                    <form onsubmit="tambahPengeluaran(event)" class="owner-edit-box space-y-2 mb-4">
                         <input type="text" id="expKet" required placeholder="Beli Es Batu" class="w-full px-3 py-1.5 rounded-xl text-xs glass-input">
                         <div class="flex gap-2">
                             <input type="number" id="expNominal" required placeholder="Nominal" class="w-2/3 px-3 py-1.5 rounded-xl text-xs glass-input">
@@ -828,7 +848,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
         </div>
     </div>
 
-    <!-- MODAL ABSENSI -->
+    <!-- MODAL ABSENSI (DENGAN DETEKSI GPS LOKASI) -->
     <div id="attendanceModal" class="hidden fixed inset-0 bg-stone-900/40 z-50 flex items-center justify-center p-4">
         <div class="glass-modal rounded-3xl max-w-sm w-full p-6 space-y-4">
             <div class="flex justify-between items-center border-b border-cream-border pb-2">
@@ -838,9 +858,10 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
             <div class="space-y-3">
                 <select id="absenNama" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold glass-input"></select>
                 <input type="password" id="absenPin" placeholder="PIN Karyawan..." class="w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-center tracking-widest glass-input">
-                <div class="grid grid-cols-2 gap-2.5 pt-2">
-                    <button onclick="submitAbsen('hadir')" class="bg-sage hover:bg-sage-dark text-sage-text font-bold py-2.5 rounded-full text-xs shadow-sm">✅ Hadir</button>
-                    <button onclick="submitAbsen('izin')" class="bg-peri hover:bg-peri-dark text-white font-bold py-2.5 rounded-full text-xs shadow-sm">📝 Izin</button>
+                <p id="absenGpsStatus" class="text-[11px] text-center text-stone-500 font-medium">📍 Lokasi GPS otomatis dicek saat menekan tombol Hadir.</p>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button id="btnSubmitHadir" onclick="submitAbsen('hadir')" class="bg-sage hover:bg-sage-dark text-sage-text font-bold py-2.5 rounded-full text-xs shadow-sm transition">✅ Hadir (Cek GPS)</button>
+                    <button id="btnSubmitIzin" onclick="submitAbsen('izin')" class="bg-peri hover:bg-peri-dark text-white font-bold py-2.5 rounded-full text-xs shadow-sm transition">📝 Izin</button>
                 </div>
             </div>
         </div>
@@ -894,6 +915,23 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
             updateApiKeyButtonUI();
         });
 
+        function isOwner() { return userRole === 'owner'; }
+
+        function getOwnerPin() {
+            return localStorage.getItem('goozy_owner_pin') || '1234';
+        }
+
+        function gantiPinOwner() {
+            if (!isOwner()) return alert('Hanya Owner yang dapat mengganti PIN Owner.');
+            const lama = prompt('Masukkan PIN Owner saat ini:');
+            if (lama === null) return;
+            if (lama.trim() !== getOwnerPin()) return alert('PIN Owner saat ini salah!');
+            const baru = prompt('Masukkan PIN Owner yang baru (minimal 4 angka/huruf):');
+            if (!baru || baru.trim().length < 4) return alert('PIN baru minimal 4 karakter.');
+            localStorage.setItem('goozy_owner_pin', baru.trim());
+            alert('✅ PIN Owner berhasil diperbarui! Gunakan PIN baru ini untuk login berikutnya.');
+        }
+
         function isSinglePriceMenu(p) {
             if (!p) return false;
             if (Number(p.stok) === 1) return true;
@@ -911,7 +949,66 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
             toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
         }
 
-        // --- GEMINI AI AUTO-RESEP (GEMINI 3 + AUTO-RETRY) ---
+        // --- PENGATURAN LOKASI GPS BOOTH / KANTIN ---
+        function getBoothLocation() {
+            try {
+                const raw = localStorage.getItem('goozy_booth_loc');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        function updateBoothLocationUI() {
+            const loc = getBoothLocation();
+            const info = document.getElementById('boothLocationInfo');
+            const btnHapus = document.getElementById('btnHapusLokasi');
+            if (!info) return;
+            if (loc) {
+                info.innerHTML = `✅ Aktif: <b>${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}</b> (Radius maks: <b>${loc.radius} meter</b>) • <a href="https://maps.google.com/?q=${loc.lat},${loc.lng}" target="_blank" class="underline text-peri">Cek Maps</a>`;
+                if (btnHapus) btnHapus.classList.remove('hidden');
+            } else {
+                info.innerText = 'Belum diatur (Karyawan bisa absen dari mana saja, koordinat GPS tetap dicatat di riwayat)';
+                if (btnHapus) btnHapus.classList.add('hidden');
+            }
+        }
+
+        function setLokasiBoothSekarang() {
+            if (!isOwner()) return alert('Hanya Owner yang dapat mengatur lokasi.');
+            if (!navigator.geolocation) return alert('Browser ini tidak mendukung GPS.');
+            const radiusInput = prompt('Masukkan batas jarak maksimal karyawan boleh absen (dalam meter, misal: 100):', '100');
+            if (!radiusInput || isNaN(parseInt(radiusInput))) return;
+            const radius = Math.max(20, parseInt(radiusInput));
+
+            showQuickToast('📡 Mengambil titik GPS lokasi saat ini...');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const locObj = { lat: pos.coords.latitude, lng: pos.coords.longitude, radius };
+                    localStorage.setItem('goozy_booth_loc', JSON.stringify(locObj));
+                    updateBoothLocationUI();
+                    alert(`✅ Titik lokasi booth/kantin berhasil dikunci!\nKoordinat: ${locObj.lat.toFixed(5)}, ${locObj.lng.toFixed(5)}\nRadius toleransi: ${radius} meter.`);
+                },
+                (err) => alert('Gagal mengambil GPS: ' + err.message + '\nPastikan izin Lokasi (Location) di browser sudah diizinkan.'),
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        function hapusLokasiBooth() {
+            if (!isOwner()) return;
+            if (!confirm('Hapus kunci lokasi booth/kantin?')) return;
+            localStorage.removeItem('goozy_booth_loc');
+            updateBoothLocationUI();
+        }
+
+        function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+            const R = 6371e3;
+            const p1 = lat1 * Math.PI / 180;
+            const p2 = lat2 * Math.PI / 180;
+            const dp = (lat2 - lat1) * Math.PI / 180;
+            const dl = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+        }
+
+        // --- GEMINI AI AUTO-RESEP (OTOMATIS LISTMODELS) ---
         function updateApiKeyButtonUI() {
             const btn = document.getElementById('btnSetApiKey');
             if (!btn) return;
@@ -920,6 +1017,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
         }
 
         function setGeminiApiKey() {
+            if (!isOwner()) return alert('Hanya Owner yang dapat mengatur API Key.');
             const current = localStorage.getItem('goozy_gemini_key') || '';
             const key = prompt('Masukkan Gemini API Key gratis dari aistudio.google.com\n(Disimpan aman hanya di browser ini):', current);
             if (key === null) return;
@@ -940,6 +1038,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
         }
 
         async function analisaResepDenganGemini() {
+            if (!isOwner()) return alert('Hanya Owner yang dapat mengubah resep.');
             const apiKey = localStorage.getItem('goozy_gemini_key');
             if (!apiKey) {
                 alert('Masukkan Gemini API Key dulu ya (klik tombol 🔑 Set Gemini API Key).');
@@ -972,7 +1071,6 @@ Kembalikan HANYA JSON array valid tanpa markdown/teks lain. Format tiap objek:
 Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singkatan (misal: "susu" -> "Fresh Milk"/"Susu UHT"). Jika menu atau bahan belum ada di daftar, isi ID-nya dengan null.`;
 
             try {
-                // 1. Otomatis ambil daftar model yang aktif & mendukung generateContent di API Key-mu
                 const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
                 const listJson = await listRes.json();
                 if (listJson.error) throw new Error(listJson.error.message);
@@ -981,7 +1079,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                     .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
                     .map(m => m.name.replace('models/', ''))
                     .filter(name => name.includes('gemini') && !name.includes('vision') && !name.includes('embedding'))
-                    .sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0)); // Prioritaskan model Flash
+                    .sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
 
                 if (availableModels.length === 0) throw new Error('Tidak ada model Gemini yang aktif di API Key ini.');
 
@@ -1003,7 +1101,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                     lastError = `${modelName}: ${json.error.message}`;
                 }
 
-                if (!data) throw new Error(lastError || 'Semua model sedang sibuk, coba klik sekali lagi.');
+                if (!data) throw new Error(lastError || 'Server AI sedang sibuk, coba klik sekali lagi.');
 
                 const textOut = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
                 const parsed = JSON.parse(textOut.replace(/```json|```/g, '').trim());
@@ -1041,6 +1139,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         }
 
         async function simpanResepDariAI() {
+            if (!isOwner()) return alert('Hanya Owner yang dapat menyimpan resep.');
             const validRows = aiParsedRecipes
                 .filter(x => x.product_id && x.ingredient_id && x.jumlah_pakai > 0)
                 .map(x => ({ product_id: x.product_id, ingredient_id: x.ingredient_id, jumlah_pakai: Number(x.jumlah_pakai) }));
@@ -1049,7 +1148,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             const { error } = await db.from('recipes').insert(validRows);
             if (error) return alert('Gagal simpan ke database: ' + error.message);
 
-            alert(`✅ Berhasil menyimpan ${validRows.length} komposisi resep sekaligus! HPP di tab Keuangan otomatis diperbarui.`);
+            alert(`✅ Berhasil menyimpan ${validRows.length} komposisi resep sekaligus!`);
             resetAIResep();
             loadAllData();
         }
@@ -1140,11 +1239,13 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             `;}).join('');
         }
 
+        // --- ABSENSI KARYAWAN + GPS ---
         async function bukaModalAbsen() {
             const { data } = await db.from('employees').select('*');
             employees = data || [];
             document.getElementById('absenNama').innerHTML = employees.length === 0 ? `<option value="">Kosong</option>` : employees.map(e => `<option value="${e.nama_karyawan}">${e.nama_karyawan}</option>`).join('');
             document.getElementById('absenPin').value = '';
+            document.getElementById('absenGpsStatus').innerText = '📍 Lokasi GPS otomatis dicek saat menekan tombol Hadir.';
             document.getElementById('attendanceModal').classList.remove('hidden');
         }
         function tutupModalAbsen() { document.getElementById('attendanceModal').classList.add('hidden'); }
@@ -1153,29 +1254,90 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             const nama = document.getElementById('absenNama').value, pinInput = document.getElementById('absenPin').value.trim();
             const emp = employees.find(e => e.nama_karyawan === nama);
             if (!emp || emp.pin !== pinInput) return alert('PIN Salah!');
-            let status = jenis === 'izin' ? 'Izin (-75K)' : (new Date().getHours()*60 + new Date().getMinutes() > 465 ? 'Terlambat (-15K)' : 'Hadir Tepat Waktu');
-            let gaji = status.includes('Izin') ? 0 : (status.includes('Terlambat') ? 60000 : 75000);
-            await db.from('attendances').insert([{ nama_karyawan: nama, status, gaji_harian: gaji }]);
-            tutupModalAbsen(); alert(`Absen tercatat: ${status} (Rp ${gaji.toLocaleString('id-ID')})`);
+
+            const btnHadir = document.getElementById('btnSubmitHadir');
+            const statusEl = document.getElementById('absenGpsStatus');
+
+            if (jenis === 'izin') {
+                await db.from('attendances').insert([{ nama_karyawan: nama, status: 'Izin (-75K)', gaji_harian: 0 }]);
+                tutupModalAbsen();
+                return alert('Absen tercatat: Izin (-75K) (Rp 0)');
+            }
+
+            if (!navigator.geolocation) {
+                return alert('Browser HP kamu tidak mendukung GPS. Gunakan Chrome atau Safari dan aktifkan izin lokasi.');
+            }
+
+            btnHadir.disabled = true;
+            btnHadir.innerText = '⏳ Mengecek GPS...';
+            statusEl.innerText = '📡 Sedang mendeteksi titik lokasi GPS kamu...';
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const boothLoc = getBoothLocation();
+
+                    if (boothLoc) {
+                        const jarak = Math.round(hitungJarakMeter(lat, lng, boothLoc.lat, boothLoc.lng));
+                        if (jarak > boothLoc.radius) {
+                            btnHadir.disabled = false;
+                            btnHadir.innerText = '✅ Hadir (Cek GPS)';
+                            statusEl.innerText = `❌ Jarak terlalu jauh: ${jarak} meter dari lokasi.`;
+                            return alert(`❌ Absen Ditolak!\nPosisi kamu terdeteksi ${jarak} meter dari titik booth/kantin (batas maksimal ${boothLoc.radius} meter).\nSilakan absen setelah sampai di lokasi ya!`);
+                        }
+                    }
+
+                    const isLate = (new Date().getHours() * 60 + new Date().getMinutes()) > 465;
+                    const baseStatus = isLate ? 'Terlambat (-15K)' : 'Hadir Tepat Waktu';
+                    const gaji = isLate ? 60000 : 75000;
+                    const statusWithGps = `${baseStatus} [GPS:${lat.toFixed(5)},${lng.toFixed(5)}]`;
+
+                    await db.from('attendances').insert([{ nama_karyawan: nama, status: statusWithGps, gaji_harian: gaji }]);
+                    btnHadir.disabled = false;
+                    btnHadir.innerText = '✅ Hadir (Cek GPS)';
+                    tutupModalAbsen();
+                    alert(`✅ Absen Berhasil!\nStatus: ${baseStatus}\nGaji Harian: Rp ${gaji.toLocaleString('id-ID')}\n📍 Titik GPS tercatat.`);
+                    if (userRole) loadAllData();
+                },
+                (err) => {
+                    btnHadir.disabled = false;
+                    btnHadir.innerText = '✅ Hadir (Cek GPS)';
+                    statusEl.innerText = '❌ Gagal membaca GPS.';
+                    alert('Gagal membaca lokasi GPS: ' + err.message + '\nPastikan GPS HP aktif dan izin Lokasi di browser sudah diizinkan!');
+                },
+                { enableHighAccuracy: true, timeout: 12000 }
+            );
         }
 
+        // --- LOGIN & HAK AKSES (OWNER vs KARYAWAN VIEW-ONLY) ---
         async function toggleStaffMode() {
             if (!userRole) {
-                const inputPin = prompt('Masukkan PIN (1234 Owner / 2211 Aldi / 3322 Rani):');
+                const inputPin = prompt('Masukkan PIN Owner atau PIN Karyawan:');
                 if (!inputPin) return;
-                if (inputPin === '1234') { userRole = 'owner'; }
-                else {
-                    const { data } = await db.from('employees').select('*').eq('pin', inputPin).single();
+                if (inputPin.trim() === getOwnerPin()) {
+                    userRole = 'owner';
+                } else {
+                    const { data } = await db.from('employees').select('*').eq('pin', inputPin.trim()).single();
                     if (!data) return alert('PIN Salah!');
                     userRole = data.nama_karyawan;
                 }
                 document.getElementById('publicView').classList.add('hidden');
                 document.getElementById('staffView').classList.remove('hidden');
                 document.getElementById('badgeMode').classList.remove('hidden');
-                document.getElementById('badgeMode').innerText = userRole === 'owner' ? 'OWNER MODE' : `KASIR: ${userRole.toUpperCase()}`;
+                document.getElementById('badgeMode').innerText = isOwner() ? 'OWNER MODE' : `KARYAWAN: ${userRole.toUpperCase()}`;
                 document.getElementById('btnLogin').innerText = 'Logout';
-                document.querySelectorAll('.owner-only').forEach(el => { if (userRole !== 'owner') el.classList.add('hidden'); else el.classList.remove('hidden'); });
-                document.getElementById('activeUserBadge').innerText = userRole === 'owner' ? 'Owner' : userRole;
+                document.getElementById('activeUserBadge').innerText = isOwner() ? 'Owner' : userRole;
+
+                document.getElementById('staffReadOnlyBanner').classList.toggle('hidden', isOwner());
+                document.querySelectorAll('.owner-edit-box').forEach(el => {
+                    el.classList.toggle('hidden', !isOwner());
+                });
+                const stokWrap = document.getElementById('stokListWrapper');
+                if (stokWrap) {
+                    stokWrap.className = isOwner() ? 'md:col-span-2 glass-panel p-5 rounded-3xl' : 'md:col-span-3 glass-panel p-5 rounded-3xl';
+                }
+
                 loadAllData();
             } else {
                 userRole = null;
@@ -1217,11 +1379,15 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                 employees = emp.data || []; attendances = att.data || [];
                 
                 checkLowStockAlert();
-                renderPOS(); renderRecentOrdersPOS();
-                if (userRole === 'owner') {
-                    renderStok(); renderBahanDanResep(); renderAbsensiKaryawan(); renderKeuanganDanRiwayat();
-                    renderFeedback(f.data || []);
-                }
+                updateBoothLocationUI();
+                renderPOS();
+                renderRecentOrdersPOS();
+                renderStok();
+                renderBahanDanResep();
+                renderAbsensiKaryawan();
+                renderKeuanganDanRiwayat();
+                renderFeedback(f.data || []);
+
                 document.getElementById('connectionStatus').innerText = '● Status: Online (Sinkron)';
             } catch (err) {
                 document.getElementById('connectionStatus').innerText = '● Status: Offline (Mode Lokal)';
@@ -1231,7 +1397,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         function checkLowStockAlert() {
             const lowItems = ingredients.filter(i => Number(i.stok_bahan) <= 50);
             const alertBox = document.getElementById('lowStockAlert');
-            if (lowItems.length > 0 && userRole === 'owner') {
+            if (lowItems.length > 0) {
                 alertBox.classList.remove('hidden');
                 document.getElementById('lowStockText').innerText = `⚠️ Stok Menipis: ${lowItems.map(i => i.nama_bahan + ' (' + Math.round(i.stok_bahan) + ' ' + i.satuan + ')').join(', ')}`;
             } else {
@@ -1310,23 +1476,12 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
 
             const rincianDB = `Kantin (Kasir: ${userRole}): ${p.nama_produk} [${single ? 'Pcs' : finalSize}] (${catatanCustom}) (1x)`;
             const detailedItems = [{
-                id: p.id,
-                kategori: p.kategori || '',
-                singlePrice: single,
-                qty: 1,
+                id: p.id, kategori: p.kategori || '', singlePrice: single, qty: 1,
                 namaAsli: p.nama_produk.replace(/[^\x00-\x7F]/g, '').trim(),
-                size: finalSize,
-                catatanCustom,
-                harga,
-                orderId,
-                custNama: 'Kantin',
-                custCatatan: '-',
-                custWA: '',
+                size: finalSize, catatanCustom, harga, orderId,
+                custNama: 'Kantin', custCatatan: '-', custWA: '',
                 kasir: (userRole || 'STAFF').toUpperCase(),
-                subtotal: harga,
-                diskon: 0,
-                uangDiterima: harga,
-                kembalian: 0
+                subtotal: harga, diskon: 0, uangDiterima: harga, kembalian: 0
             }];
 
             lastOrder = {
@@ -1836,24 +1991,90 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             tampilkanModalStruk();
         }
 
+        // --- KELOLA KARYAWAN (EDIT NAMA, PIN, HAPUS) & RIWAYAT ABSEN GPS ---
         function renderAbsensiKaryawan() {
-            document.getElementById('employeeManagerList').innerHTML = employees.map(e => `<div class="flex justify-between items-center glass-card p-3.5 rounded-2xl text-xs"><div><b>${e.nama_karyawan}</b><br><span class="text-stone-500">PIN: ${e.pin || '1234'}</span></div><button onclick="gantiPinKaryawan(${e.id}, '${e.nama_karyawan}')" class="text-peri font-bold bg-peri-light px-3 py-1.5 rounded-xl">Ganti PIN</button></div>`).join('');
-            document.getElementById('attendanceList').innerHTML = attendances.length === 0 ? '<p class="text-xs text-stone-400">Kosong</p>' : attendances.map(a => `<div class="py-2.5 flex justify-between items-center text-xs"><div><b>${a.nama_karyawan}</b><br><span class="text-stone-400">${new Date(a.created_at).toLocaleString('id-ID')}</span></div><div class="flex items-center gap-3"><span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-sage-light text-sage-text">${a.status}</span><b>Rp ${a.gaji_harian.toLocaleString('id-ID')}</b></div></div>`).join('');
-        }
-        async function gantiPinKaryawan(id, nama) { const p = prompt(`PIN baru untuk ${nama}:`); if (p) { await db.from('employees').update({ pin: p.trim() }).eq('id', id); loadAllData(); } }
-        async function tambahKaryawanBaru() { const n = prompt('Nama:'), p = prompt('PIN:'); if (n && p) { await db.from('employees').insert([{ nama_karyawan: n.trim(), pin: p.trim() }]); loadAllData(); } }
+            const ownerMode = isOwner();
+            document.getElementById('employeeManagerList').innerHTML = employees.map(e => `
+                <div class="flex flex-wrap justify-between items-center glass-card p-3.5 rounded-2xl text-xs gap-2">
+                    <div>
+                        <b class="text-sm text-stone-900">${e.nama_karyawan}</b><br>
+                        <span class="text-stone-500">PIN: ${ownerMode ? (e.pin || '1234') : '••••'}</span>
+                    </div>
+                    ${ownerMode ? `
+                    <div class="flex gap-1.5">
+                        <button onclick="editNamaKaryawan(${e.id}, '${e.nama_karyawan.replace(/'/g, "\\'")}')" class="text-stone-700 font-bold bg-cream-soft hover:bg-cream px-2.5 py-1.5 rounded-xl border border-cream-border transition">✏️ Nama</button>
+                        <button onclick="gantiPinKaryawan(${e.id}, '${e.nama_karyawan.replace(/'/g, "\\'")}')" class="text-peri font-bold bg-peri-light hover:bg-peri hover:text-white px-2.5 py-1.5 rounded-xl transition">🔑 PIN</button>
+                        <button onclick="hapusKaryawan(${e.id}, '${e.nama_karyawan.replace(/'/g, "\\'")}')" class="text-red-600 font-bold bg-red-50 hover:bg-red-100 px-2.5 py-1.5 rounded-xl transition">🗑️</button>
+                    </div>` : `<span class="text-[10px] font-bold bg-sage-light text-sage-text px-2.5 py-1 rounded-full">Staff Aktif</span>`}
+                </div>
+            `).join('');
 
+            document.getElementById('attendanceList').innerHTML = attendances.length === 0 ? '<p class="text-xs text-stone-400">Kosong</p>' : attendances.map(a => {
+                const gpsMatch = (a.status || '').match(/\[GPS:([0-9.-]+),([0-9.-]+)\]/);
+                const cleanStatus = (a.status || '').replace(/\[GPS:[^\]]+\]/g, '').trim();
+                const mapsLink = gpsMatch ? `<a href="https://maps.google.com/?q=${gpsMatch[1]},${gpsMatch[2]}" target="_blank" class="underline text-peri font-bold ml-1.5">📍 Maps</a>` : '';
+                return `
+                <div class="py-2.5 flex justify-between items-center text-xs gap-2">
+                    <div>
+                        <b>${a.nama_karyawan}</b>${mapsLink}<br>
+                        <span class="text-stone-400">${new Date(a.created_at).toLocaleString('id-ID')}</span>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-sage-light text-sage-text">${cleanStatus}</span>
+                        <b>Rp ${a.gaji_harian.toLocaleString('id-ID')}</b>
+                    </div>
+                </div>
+            `;}).join('');
+        }
+
+        async function editNamaKaryawan(id, namaLama) {
+            if (!isOwner()) return;
+            const namaBaru = prompt(`Ganti nama karyawan "${namaLama}" menjadi:`, namaLama);
+            if (!namaBaru || !namaBaru.trim()) return;
+            await db.from('employees').update({ nama_karyawan: namaBaru.trim() }).eq('id', id);
+            showQuickToast('✅ Nama karyawan diperbarui!');
+            loadAllData();
+        }
+        async function gantiPinKaryawan(id, nama) {
+            if (!isOwner()) return;
+            const p = prompt(`Masukkan PIN baru untuk ${nama}:`);
+            if (p && p.trim()) {
+                await db.from('employees').update({ pin: p.trim() }).eq('id', id);
+                showQuickToast('✅ PIN karyawan diperbarui!');
+                loadAllData();
+            }
+        }
+        async function hapusKaryawan(id, nama) {
+            if (!isOwner()) return;
+            if (!confirm(`Hapus karyawan "${nama}" dari daftar?`)) return;
+            await db.from('employees').delete().eq('id', id);
+            showQuickToast('🗑️ Karyawan dihapus.');
+            loadAllData();
+        }
+        async function tambahKaryawanBaru() {
+            if (!isOwner()) return;
+            const n = prompt('Nama Karyawan Baru:'), p = prompt('PIN Login & Absen (4 digit):');
+            if (n && p) {
+                await db.from('employees').insert([{ nama_karyawan: n.trim(), pin: p.trim() }]);
+                showQuickToast('✅ Karyawan ditambahkan!');
+                loadAllData();
+            }
+        }
+
+        // --- BAHAN BAKU & RESEP (HANYA OWNER BISA UBAH) ---
         function renderBahanDanResep() {
+            const ownerMode = isOwner();
             document.getElementById('ingredientList').innerHTML = ingredients.map(i => `
                 <div class="py-2.5 flex justify-between items-center text-xs gap-2">
                     <div>
                         <b>${i.nama_bahan}</b><br>
                         <span class="text-stone-500">Stok: <b class="${i.stok_bahan <= 50 ? 'text-red-600' : 'text-sage-text'}">${Number(i.stok_bahan).toLocaleString('id-ID')} ${i.satuan}</b> • Rp ${Number(i.harga_satuan || 0).toLocaleString('id-ID')}/${i.satuan}</span>
                     </div>
+                    ${ownerMode ? `
                     <div class="flex items-center gap-1.5">
                         <button onclick="restockBahan(${i.id}, '${i.nama_bahan}', ${i.stok_bahan})" class="px-2.5 py-1 bg-sage-light text-sage-text font-bold rounded-lg border border-sage">+ Restock</button>
                         <button onclick="hapusBahan(${i.id})" class="text-red-500 font-bold px-2 py-1">✕</button>
-                    </div>
+                    </div>` : ''}
                 </div>
             `).join('');
 
@@ -1863,13 +2084,15 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                 wasteContainer.innerHTML = wasteLogs.length === 0 ? '<p class="text-stone-400 py-2">Belum ada catatan waste / tester.</p>' : wasteLogs.map(w => `
                     <div class="py-2 flex justify-between items-center gap-2">
                         <div><b class="text-stone-800">${w.keterangan}</b><br><span class="text-[10px] text-stone-400">${new Date(w.created_at).toLocaleString('id-ID')} • HPP: Rp ${Number(w.nominal || 0).toLocaleString('id-ID')}</span></div>
-                        <button onclick="hapusExp(${w.id})" class="text-stone-400 hover:text-red-600 font-bold">✕</button>
+                        ${ownerMode ? `<button onclick="hapusExp(${w.id})" class="text-stone-400 hover:text-red-600 font-bold">✕</button>` : ''}
                     </div>
                 `).join('');
             }
 
-            document.getElementById('recProduct').innerHTML = products.map(p => `<option value="${p.id}">${p.nama_produk}</option>`).join('');
-            document.getElementById('recIngredient').innerHTML = ingredients.map(i => `<option value="${i.id}">${i.nama_bahan} (${i.satuan})</option>`).join('');
+            if (ownerMode) {
+                document.getElementById('recProduct').innerHTML = products.map(p => `<option value="${p.id}">${p.nama_produk}</option>`).join('');
+                document.getElementById('recIngredient').innerHTML = ingredients.map(i => `<option value="${i.id}">${i.nama_bahan} (${i.satuan})</option>`).join('');
+            }
 
             document.getElementById('recipeList').innerHTML = products.map(p => {
                 const pRecipes = recipes.filter(r => r.product_id === p.id);
@@ -1886,7 +2109,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                         <div class="space-y-1">
                             ${pRecipes.map(r => {
                                 const ing = ingredients.find(x => x.id === r.ingredient_id);
-                                return `<div class="flex justify-between items-center text-[11px] text-stone-600"><span>• ${ing ? ing.nama_bahan : 'Bahan'}: <b>${r.jumlah_pakai} ${ing ? ing.satuan : ''}</b></span><button onclick="hapusResep(${r.id})" class="text-red-500 font-bold">✕</button></div>`;
+                                return `<div class="flex justify-between items-center text-[11px] text-stone-600"><span>• ${ing ? ing.nama_bahan : 'Bahan'}: <b>${r.jumlah_pakai} ${ing ? ing.satuan : ''}</b></span>${ownerMode ? `<button onclick="hapusResep(${r.id})" class="text-red-500 font-bold">✕</button>` : ''}</div>`;
                             }).join('')}
                         </div>
                     </div>
@@ -1895,15 +2118,16 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         }
 
         async function restockBahan(id, nama, stokSekarang) {
+            if (!isOwner()) return;
             const tambah = prompt(`Masukkan jumlah tambahan stok untuk ${nama} (Stok saat ini: ${stokSekarang}):`);
             if (!tambah || isNaN(parseFloat(tambah))) return;
             await db.from('ingredients').update({ stok_bahan: Number(stokSekarang) + parseFloat(tambah) }).eq('id', id);
             loadAllData();
         }
-        async function tambahBahan(e) { e.preventDefault(); await db.from('ingredients').insert([{ nama_bahan: document.getElementById('ingNama').value, satuan: document.getElementById('ingSatuan').value, stok_bahan: parseFloat(document.getElementById('ingStok').value), harga_satuan: parseFloat(document.getElementById('ingHargaSatuan').value)||0 }]); e.target.reset(); loadAllData(); }
-        async function hapusBahan(id) { if(confirm('Hapus bahan baku ini?')) { await db.from('ingredients').delete().eq('id', id); loadAllData(); } }
-        async function tambahResep(e) { e.preventDefault(); await db.from('recipes').insert([{ product_id: parseInt(document.getElementById('recProduct').value), ingredient_id: parseInt(document.getElementById('recIngredient').value), jumlah_pakai: parseFloat(document.getElementById('recJumlah').value) }]); loadAllData(); }
-        async function hapusResep(id) { await db.from('recipes').delete().eq('id', id); loadAllData(); }
+        async function tambahBahan(e) { e.preventDefault(); if (!isOwner()) return; await db.from('ingredients').insert([{ nama_bahan: document.getElementById('ingNama').value, satuan: document.getElementById('ingSatuan').value, stok_bahan: parseFloat(document.getElementById('ingStok').value), harga_satuan: parseFloat(document.getElementById('ingHargaSatuan').value)||0 }]); e.target.reset(); loadAllData(); }
+        async function hapusBahan(id) { if (!isOwner()) return; if(confirm('Hapus bahan baku ini?')) { await db.from('ingredients').delete().eq('id', id); loadAllData(); } }
+        async function tambahResep(e) { e.preventDefault(); if (!isOwner()) return; await db.from('recipes').insert([{ product_id: parseInt(document.getElementById('recProduct').value), ingredient_id: parseInt(document.getElementById('recIngredient').value), jumlah_pakai: parseFloat(document.getElementById('recJumlah').value) }]); loadAllData(); }
+        async function hapusResep(id) { if (!isOwner()) return; await db.from('recipes').delete().eq('id', id); loadAllData(); }
 
         function setFilterRekap(m) {
             rekapFilter = m;
@@ -1961,6 +2185,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         }
 
         function renderKeuanganDanRiwayat() {
+            const ownerMode = isOwner();
             const tF = rekapFilter === 'today' ? allTransactions.filter(t => isToday(t.created_at)) : allTransactions;
             const eF = rekapFilter === 'today' ? allExpenses.filter(e => isToday(e.created_at)) : allExpenses;
             let omzet = 0, tunai = 0, qris = 0;
@@ -2035,11 +2260,11 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                     <div class="flex flex-col gap-1 shrink-0">
                         <button onclick="panggilReadyWA(${t.id})" class="text-[10px] bg-peri hover:bg-peri-dark text-white font-bold px-2.5 py-1 rounded-lg transition">🔔 Ready WA</button>
                         <button onclick="cetakUlangTransaksi(${t.id})" class="text-[10px] bg-cream-soft hover:bg-cream text-stone-800 font-bold px-2.5 py-1 rounded-lg border border-cream-border transition">🖨️ Cetak Ulang</button>
-                        <button onclick="cancelTransaksi(${t.id})" class="text-[10px] bg-red-50 hover:bg-red-100 text-red-600 font-bold px-2.5 py-1 rounded-lg transition">❌ Cancel</button>
+                        ${ownerMode ? `<button onclick="cancelTransaksi(${t.id})" class="text-[10px] bg-red-50 hover:bg-red-100 text-red-600 font-bold px-2.5 py-1 rounded-lg transition">❌ Cancel</button>` : ''}
                     </div>
                 </div>
             `).join('');
-            document.getElementById('expenseList').innerHTML = eF.length === 0 ? '<p class="text-xs text-stone-400 py-2">Kosong</p>' : eF.map(e => `<div class="py-2 flex justify-between items-center text-xs"><span><b>${e.keterangan}</b> (-Rp ${e.nominal.toLocaleString('id-ID')})</span><button onclick="hapusExp(${e.id})" class="text-stone-400">✕</button></div>`).join('');
+            document.getElementById('expenseList').innerHTML = eF.length === 0 ? '<p class="text-xs text-stone-400 py-2">Kosong</p>' : eF.map(e => `<div class="py-2 flex justify-between items-center text-xs"><span><b>${e.keterangan}</b> (-Rp ${e.nominal.toLocaleString('id-ID')})</span>${ownerMode ? `<button onclick="hapusExp(${e.id})" class="text-stone-400">✕</button>` : ''}</div>`).join('');
         }
 
         function renderFeedback(data) {
@@ -2053,9 +2278,9 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             `).join('');
         }
 
-        async function tambahPengeluaran(e) { e.preventDefault(); await db.from('expenses').insert([{ keterangan: document.getElementById('expKet').value, nominal: parseInt(document.getElementById('expNominal').value) }]); e.target.reset(); loadAllData(); }
-        async function hapusExp(id) { await db.from('expenses').delete().eq('id', id); loadAllData(); }
-        async function cancelTransaksi(id) { if(confirm('Batalkan?')) { await db.from('transactions').delete().eq('id', id); loadAllData(); } }
+        async function tambahPengeluaran(e) { e.preventDefault(); if (!isOwner()) return; await db.from('expenses').insert([{ keterangan: document.getElementById('expKet').value, nominal: parseInt(document.getElementById('expNominal').value) }]); e.target.reset(); loadAllData(); }
+        async function hapusExp(id) { if (!isOwner()) return; await db.from('expenses').delete().eq('id', id); loadAllData(); }
+        async function cancelTransaksi(id) { if (!isOwner()) return; if(confirm('Batalkan?')) { await db.from('transactions').delete().eq('id', id); loadAllData(); } }
         function exportLaporanCSV() {
             let csv = 'ID,Waktu,Rincian,Metode,Total\n';
             (rekapFilter === 'today' ? allTransactions.filter(t => isToday(t.created_at)) : allTransactions).forEach(t => { csv += `${t.id},"${new Date(t.created_at).toLocaleString('id-ID')}","${t.rincian_item.replace(/"/g, '""')}",${t.metode_bayar},${t.total_harga}\n`; });
@@ -2262,7 +2487,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             window.open(`https://api.whatsapp.com/send?phone=${no}&text=${encodeURIComponent(t)}`, '_blank');
         }
 
-        // --- KELOLA DAFTAR MENU, EDIT & DUPLIKAT ---
+        // --- KELOLA DAFTAR MENU, EDIT & DUPLIKAT (HANYA OWNER BISA UBAH) ---
         function toggleNewCategoryInput() {
             const val = document.getElementById('prodKategori').value;
             const wrap = document.getElementById('newCategoryWrapper'), inp = document.getElementById('prodKategoriBaru');
@@ -2271,12 +2496,15 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         }
 
         function renderStok() {
-            const defaultCats = ['Matcha Series', 'Coffee Series', 'Non-Coffee & Creme', 'Tea Series', 'Soda & Refresher', 'Bakery & Pastry'];
-            const allCats = [...new Set([...defaultCats, ...products.map(p => p.kategori)])];
-            const selectEl = document.getElementById('prodKategori'), prevVal = selectEl.value;
-            selectEl.innerHTML = allCats.map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="__NEW__">➕ Buat Grup / Kategori Baru...</option>`;
-            if (prevVal && (allCats.includes(prevVal) || prevVal === '__NEW__')) selectEl.value = prevVal;
-            toggleNewCategoryInput();
+            const ownerMode = isOwner();
+            if (ownerMode) {
+                const defaultCats = ['Matcha Series', 'Coffee Series', 'Non-Coffee & Creme', 'Tea Series', 'Soda & Refresher', 'Bakery & Pastry'];
+                const allCats = [...new Set([...defaultCats, ...products.map(p => p.kategori)])];
+                const selectEl = document.getElementById('prodKategori'), prevVal = selectEl.value;
+                selectEl.innerHTML = allCats.map(c => `<option value="${c}">${c}</option>`).join('') + `<option value="__NEW__">➕ Buat Grup / Kategori Baru...</option>`;
+                if (prevVal && (allCats.includes(prevVal) || prevVal === '__NEW__')) selectEl.value = prevVal;
+                toggleNewCategoryInput();
+            }
 
             document.getElementById('stokList').innerHTML = products.map(p => {
                 const single = isSinglePriceMenu(p);
@@ -2290,16 +2518,18 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                         </div>
                         <span class="text-peri font-semibold mt-0.5 block">${single ? 'Rp ' + p.harga.toLocaleString('id-ID') : 'Reg: Rp ' + p.harga.toLocaleString('id-ID') + ' | Large: Rp ' + (p.harga+5000).toLocaleString('id-ID')}</span>
                     </div>
+                    ${ownerMode ? `
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="bukaModalEdit(${p.id})" class="text-peri font-bold bg-peri-light hover:bg-peri hover:text-white px-2.5 py-1.5 rounded-xl transition">✏️ Edit</button>
                         <button onclick="duplikatProduk(${p.id})" class="text-sage-text font-bold bg-sage-light hover:bg-sage px-2.5 py-1.5 rounded-xl transition">📋 Duplikat</button>
                         <button onclick="hapusProduk(${p.id})" class="text-red-500 font-bold bg-red-50 hover:bg-red-100 px-2.5 py-1.5 rounded-xl transition">✕</button>
-                    </div>
+                    </div>` : ''}
                 </div>
             `;}).join('');
         }
 
         function bukaModalEdit(id) {
+            if (!isOwner()) return;
             const p = products.find(x => x.id === id);
             if (!p) return;
             document.getElementById('editProdId').value = p.id;
@@ -2313,6 +2543,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
 
         async function simpanEditProduk(e) {
             e.preventDefault();
+            if (!isOwner()) return;
             const id = parseInt(document.getElementById('editProdId').value);
             const hasCup = document.getElementById('editProdHasCup').value === 'yes';
             await db.from('products').update({
@@ -2327,6 +2558,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         }
 
         async function duplikatProduk(id) {
+            if (!isOwner()) return;
             const p = products.find(x => x.id === id);
             if (!p) return;
             const namaBaru = prompt(`Duplikat "${p.nama_produk}" menjadi nama menu baru:`, p.nama_produk + ' (Varian)');
@@ -2353,6 +2585,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
 
         async function tambahProduk(e) {
             e.preventDefault();
+            if (!isOwner()) return;
             let kategori = document.getElementById('prodKategori').value;
             if (kategori === '__NEW__') {
                 kategori = document.getElementById('prodKategoriBaru').value.trim();
@@ -2363,7 +2596,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             e.target.reset(); toggleNewCategoryInput(); loadAllData();
         }
 
-        async function hapusProduk(id) { if (confirm('Hapus menu ini?')) { await db.from('products').delete().eq('id', id); loadAllData(); } }
+        async function hapusProduk(id) { if (!isOwner()) return; if (confirm('Hapus menu ini?')) { await db.from('products').delete().eq('id', id); loadAllData(); } }
         async function kirimMasukan(e) { e.preventDefault(); await db.from('feedbacks').insert([{ nama: document.getElementById('nama').value || 'Anonim', kategori: document.getElementById('kategori').value, pesan: document.getElementById('pesan').value }]); alert('Terima kasih! Masukanmu sudah terkirim.'); document.getElementById('feedbackForm').reset(); }
     </script>
 </body>
