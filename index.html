@@ -911,7 +911,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
             toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
         }
 
-        // --- GEMINI AI AUTO-RESEP ---
+        // --- GEMINI AI AUTO-RESEP (GEMINI 3 + AUTO-RETRY) ---
         function updateApiKeyButtonUI() {
             const btn = document.getElementById('btnSetApiKey');
             if (!btn) return;
@@ -970,6 +970,7 @@ ATURAN OUTPUT:
 Kembalikan HANYA JSON array valid tanpa markdown/teks lain. Format tiap objek:
 {"product_id": number_or_null, "product_name": "nama menu", "ingredient_id": number_or_null, "ingredient_name": "nama bahan", "jumlah_pakai": number}
 Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singkatan (misal: "susu" -> "Fresh Milk"/"Susu UHT"). Jika menu atau bahan belum ada di daftar, isi ID-nya dengan null.`;
+
             try {
                 const candidateModels = ['gemini-3.8-flash', 'gemini-3.8-flash-lite', 'gemini-3.8-pro'];
                 let data = null, lastError = '';
@@ -1030,6 +1031,8 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                 btn.innerText = '✨ Analisa Resep dengan Gemini AI';
                 btn.disabled = false;
             }
+        }
+
         async function simpanResepDariAI() {
             const validRows = aiParsedRecipes
                 .filter(x => x.product_id && x.ingredient_id && x.jumlah_pakai > 0)
@@ -1283,7 +1286,6 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             const harga = p.harga + (finalSize === 'Large' && !single ? 5000 : 0);
             const catatanCustom = single ? p.kategori : 'Normal Ice, Normal Sugar';
 
-            // Simpan untuk tombol 1-Klik Ulangi Pesanan
             lastKantinOrder = { productId: p.id, size: finalSize, nama: p.nama_produk, single };
             const repeatBanner = document.getElementById('repeatOrderBanner');
             const repeatText = document.getElementById('repeatOrderText');
@@ -1964,7 +1966,6 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             const { cupReg, cupLarge, bakery, totalHPP, totalQtyAll, productSales, missingHpp } = hitungAnalisaPenjualan(tF);
             const profitBersih = omzet - totalHPP - totalExp;
 
-            // Peringatan Menu Tanpa HPP
             const missingBox = document.getElementById('missingHppAlert');
             if (missingHpp.length > 0) {
                 missingBox.classList.remove('hidden');
@@ -1979,7 +1980,6 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             document.getElementById('statPengeluaran').innerText = 'Rp ' + totalExp.toLocaleString('id-ID');
             document.getElementById('statProfitBersih').innerText = 'Rp ' + profitBersih.toLocaleString('id-ID');
 
-            // Pemisahan Kantong Uang (Tunai vs QRIS)
             const laciBersih = Math.max(0, tunai - totalExp);
             document.getElementById('pocketTunai').innerText = 'Rp ' + laciBersih.toLocaleString('id-ID');
             document.getElementById('pocketQris').innerText = 'Rp ' + qris.toLocaleString('id-ID');
