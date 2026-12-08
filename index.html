@@ -12,22 +12,9 @@
             theme: {
                 extend: {
                     colors: {
-                        peri: {
-                            DEFAULT: '#6463B1',
-                            dark: '#4E4D96',
-                            light: '#E6E6F4'
-                        },
-                        cream: {
-                            DEFAULT: '#ECEED6',
-                            soft: '#F5F6E8',
-                            border: '#D5D8B8'
-                        },
-                        sage: {
-                            DEFAULT: '#B0C59C',
-                            dark: '#8FA977',
-                            light: '#E3ECD9',
-                            text: '#2F3E24'
-                        }
+                        peri: { DEFAULT: '#6463B1', dark: '#4E4D96', light: '#E6E6F4' },
+                        cream: { DEFAULT: '#ECEED6', soft: '#F5F6E8', border: '#D5D8B8' },
+                        sage: { DEFAULT: '#B0C59C', dark: '#8FA977', light: '#E3ECD9', text: '#2F3E24' }
                     }
                 }
             }
@@ -35,48 +22,15 @@
     </script>
     <style>
         html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #ECEED6;
-            color: #2B2B3C;
-        }
+        body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #ECEED6; color: #2B2B3C; }
         .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
-        .glass-nav {
-            background: rgba(236, 238, 214, 0.92);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-bottom: 1px solid #D5D8B8;
-        }
-        .glass-panel {
-            background: #F7F8EC;
-            border: 1px solid #D8DCBE;
-            box-shadow: 0 6px 24px -4px rgba(100, 99, 177, 0.08);
-        }
-        .glass-card {
-            background: #FFFFFF;
-            border: 1px solid #E2E5C8;
-            box-shadow: 0 2px 8px 0 rgba(100, 99, 177, 0.04);
-            transition: transform 0.15s ease, border-color 0.15s ease;
-        }
-        .glass-card:hover:not(:disabled) {
-            transform: translateY(-1px);
-            border-color: #6463B1;
-        }
-        .glass-modal {
-            background: #F7F8EC;
-            border: 2px solid #6463B1;
-            box-shadow: 0 20px 40px -12px rgba(43, 43, 60, 0.25);
-        }
-        .glass-input {
-            background: #FFFFFF;
-            border: 1px solid #CBD0AC;
-            transition: border-color 0.15s ease;
-        }
-        .glass-input:focus {
-            border-color: #6463B1;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(100, 99, 177, 0.15);
-        }
+        .glass-nav { background: rgba(236, 238, 214, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #D5D8B8; }
+        .glass-panel { background: #F7F8EC; border: 1px solid #D8DCBE; box-shadow: 0 6px 24px -4px rgba(100, 99, 177, 0.08); }
+        .glass-card { background: #FFFFFF; border: 1px solid #E2E5C8; box-shadow: 0 2px 8px 0 rgba(100, 99, 177, 0.04); transition: transform 0.15s ease, border-color 0.15s ease; }
+        .glass-card:hover:not(:disabled) { transform: translateY(-1px); border-color: #6463B1; }
+        .glass-modal { background: #F7F8EC; border: 2px solid #6463B1; box-shadow: 0 20px 40px -12px rgba(43, 43, 60, 0.25); }
+        .glass-input { background: #FFFFFF; border: 1px solid #CBD0AC; transition: border-color 0.15s ease; }
+        .glass-input:focus { border-color: #6463B1; outline: none; box-shadow: 0 0 0 3px rgba(100, 99, 177, 0.15); }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #B0C59C; border-radius: 9999px; }
@@ -90,12 +44,10 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-peri selection:text-white">
 
-    <!-- Notifikasi Melayang (Toast) -->
     <div id="quickToast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white px-5 py-2.5 rounded-full text-xs font-bold shadow-xl border border-white/20 flex items-center gap-2 transition-all">
         <span id="quickToastText">✅ Tercetak!</span>
     </div>
 
-    <!-- Navbar Editorial Style -->
     <nav class="glass-nav px-4 sm:px-6 py-3.5 flex justify-between items-center sticky top-0 z-30">
         <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-peri text-cream font-editorial italic font-bold flex items-center justify-center text-base shadow-sm">G</div>
@@ -103,12 +55,8 @@
             <span id="badgeMode" class="hidden text-[10px] bg-peri-light text-peri border border-peri/30 font-bold px-2.5 py-0.5 rounded-full">MODE</span>
         </div>
         <div class="flex gap-2">
-            <button onclick="bukaModalAbsen()" class="text-xs bg-sage hover:bg-sage-dark text-sage-text px-3.5 py-2 rounded-full font-bold shadow-sm transition">
-                🕒 Absen / Izin
-            </button>
-            <button id="btnLogin" onclick="toggleStaffMode()" class="text-xs bg-peri hover:bg-peri-dark text-white px-4 py-2 rounded-full transition font-semibold shadow-sm">
-                Login Kasir / Owner
-            </button>
+            <button onclick="bukaModalAbsen()" class="text-xs bg-sage hover:bg-sage-dark text-sage-text px-3.5 py-2 rounded-full font-bold shadow-sm transition">🕒 Absen / Izin</button>
+            <button id="btnLogin" onclick="toggleStaffMode()" class="text-xs bg-peri hover:bg-peri-dark text-white px-4 py-2 rounded-full transition font-semibold shadow-sm">Login Kasir / Owner</button>
         </div>
     </nav>
 
@@ -147,7 +95,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="bg-cream text-stone-800 p-4 rounded-2xl border-2 border-cream shadow-md text-center space-y-3">
                     <div class="bg-sage rounded-xl py-6 px-4 text-sage-text flex flex-col items-center justify-center">
                         <span class="text-3xl">🧋</span>
@@ -165,7 +112,6 @@
 
         <div id="publicMenuContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5 scroll-mt-20"></div>
 
-        <!-- Form Masukan Pelanggan -->
         <div class="max-w-md mx-auto glass-panel p-6 rounded-3xl">
             <h3 class="font-editorial italic font-bold text-xl mb-1 text-peri">💬 Kotak Suara Pelanggan</h3>
             <p class="text-xs text-stone-600 mb-4">Punya masukan soal rasa minuman atau pelayanan kami? Tulis langsung di bawah ya.</p>
@@ -195,9 +141,8 @@
     <!-- ================= HALAMAN INTERNAL ================= -->
     <main id="staffView" class="hidden max-w-6xl mx-auto w-full px-4 py-6 flex-1 pb-24 lg:pb-8">
 
-        <!-- Banner Mode View-Only untuk Karyawan -->
         <div id="staffReadOnlyBanner" class="hidden bg-peri-light border border-peri/30 text-peri-dark p-3 rounded-2xl mb-4 text-xs font-bold flex items-center justify-between">
-            <span>👀 Mode Karyawan (View-Only): Kamu bisa melihat semua data laporan, stok & absen, tapi hanya Owner yang bisa mengubah/menghapus data.</span>
+            <span>👀 Mode Karyawan (View-Only): Kamu bisa melihat data & upload foto Checklist SOP, tapi hanya Owner yang bisa mengubah/menghapus data.</span>
         </div>
 
         <div id="lowStockAlert" class="hidden bg-red-50 border border-red-200 text-red-800 p-3.5 rounded-2xl mb-4 text-xs font-semibold flex items-center justify-between shadow-sm">
@@ -205,7 +150,6 @@
             <button onclick="switchTab('resep')" class="underline font-bold text-xs bg-white px-2.5 py-1 rounded-lg border">Cek Gudang</button>
         </div>
 
-        <!-- Bar Printer, Status & Tombol Cepat Waste -->
         <div class="glass-panel p-4 rounded-2xl mb-5 flex flex-wrap gap-3 justify-between items-center">
             <div class="text-xs">
                 <span class="font-bold text-peri">📡 Koneksi Printer Bluetooth & Operasional Barista</span>
@@ -218,9 +162,10 @@
             </div>
         </div>
 
-        <!-- Tab Navigation (Terbuka untuk Owner & Karyawan) -->
+        <!-- Tab Navigation -->
         <div class="flex gap-2 mb-5 p-1.5 glass-panel rounded-2xl overflow-x-auto w-fit max-w-full">
             <button onclick="switchTab('pos')" id="tab-pos" class="px-4 py-2 rounded-xl text-xs font-bold bg-peri text-white shadow-sm shrink-0 transition">🛒 Kasir (POS)</button>
+            <button onclick="switchTab('checklist')" id="tab-checklist" class="px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">✅ Checklist & SOP</button>
             <button onclick="switchTab('stok')" id="tab-stok" class="px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">📋 Daftar Menu</button>
             <button onclick="switchTab('resep')" id="tab-resep" class="px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">🧪 Bahan, Resep & AI</button>
             <button onclick="switchTab('absen')" id="tab-absen" class="px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition">🕒 Absen & Gaji</button>
@@ -229,22 +174,14 @@
 
         <!-- 1. TAB KASIR -->
         <div id="content-pos" class="space-y-5">
-            <!-- SAKELAR 2 MODE KASIR -->
             <div class="glass-panel p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3">
                 <div class="flex gap-2 w-full sm:w-auto">
-                    <button onclick="setPosMode('kantin')" id="btnModeKantin" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-extrabold transition bg-white text-stone-600 border border-cream-border">
-                        ⚡ Mode Kantin (1-Klik Auto Print)
-                    </button>
-                    <button onclick="setPosMode('normal')" id="btnModeNormal" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-extrabold transition bg-peri text-white shadow-sm">
-                        📝 Mode Normal (Event / Custom)
-                    </button>
+                    <button onclick="setPosMode('kantin')" id="btnModeKantin" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-extrabold transition bg-white text-stone-600 border border-cream-border">⚡ Mode Kantin (1-Klik Auto Print)</button>
+                    <button onclick="setPosMode('normal')" id="btnModeNormal" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-extrabold transition bg-peri text-white shadow-sm">📝 Mode Normal (Event / Custom)</button>
                 </div>
-                <p id="posModeDesc" class="text-[11px] font-semibold text-stone-600 px-1">
-                    Mode Normal aktif: Bisa atur custom es/gula, isi nama, WA, dan keranjang.
-                </p>
+                <p id="posModeDesc" class="text-[11px] font-semibold text-stone-600 px-1">Mode Normal aktif: Bisa atur custom es/gula, isi nama, WA, dan keranjang.</p>
             </div>
 
-            <!-- TOMBOL 1-KLIK ULANGI PESANAN TERAKHIR (KHUSUS MODE KANTIN) -->
             <div id="repeatOrderBanner" class="hidden">
                 <button onclick="ulangiPesananKantin()" class="w-full bg-peri hover:bg-peri-dark active:scale-[0.99] text-white p-3.5 rounded-2xl shadow-md flex items-center justify-between transition">
                     <div class="flex items-center gap-2.5 text-left">
@@ -267,12 +204,10 @@
                         </div>
                         <button id="btnScrollCart" onclick="scrollToCartSection()" class="lg:hidden bg-peri text-white px-3.5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0">⬇️ Ke Struk</button>
                     </div>
-
                     <div id="posCategoryFilter" class="flex gap-2 overflow-x-auto pb-3 mb-2"></div>
                     <div id="posMenuGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
                 </div>
 
-                <!-- Panel Keranjang Kasir -->
                 <div id="cartSection" class="glass-panel p-5 rounded-3xl h-fit lg:sticky lg:top-20 scroll-mt-20">
                     <div class="flex justify-between items-center border-b border-cream-border pb-3 mb-3 gap-2">
                         <div>
@@ -284,11 +219,7 @@
                             <span id="activeUserBadge" class="text-[10px] bg-sage text-sage-text font-bold px-2.5 py-1 rounded-full">Kasir</span>
                         </div>
                     </div>
-
-                    <div id="cartList" class="space-y-2 text-sm mb-4 min-h-[90px] max-h-[300px] overflow-y-auto text-stone-400 flex items-center justify-center">
-                        Belum ada item dipilih
-                    </div>
-
+                    <div id="cartList" class="space-y-2 text-sm mb-4 min-h-[90px] max-h-[300px] overflow-y-auto text-stone-400 flex items-center justify-center">Belum ada item dipilih</div>
                     <div class="border-t border-cream-border pt-3.5 space-y-3">
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
@@ -317,7 +248,6 @@
                                 <input type="number" id="inputDiskon" value="0" min="0" oninput="renderCart()" class="w-full px-3 py-1.5 rounded-xl text-xs glass-input">
                             </div>
                         </div>
-
                         <div id="cashCalculator" class="bg-white p-3 rounded-2xl border border-cream-border space-y-2">
                             <div class="flex justify-between items-center">
                                 <label class="text-[11px] font-bold text-stone-700">Uang Tunai Diterima</label>
@@ -335,12 +265,10 @@
                                 <span id="teksKembalian" class="text-sage-text">Rp 0</span>
                             </div>
                         </div>
-
                         <div class="flex justify-between items-center font-extrabold text-base pt-2.5 border-t border-cream-border">
                             <span>Total Tagihan:</span>
                             <span id="cartTotal" class="text-peri text-lg">Rp 0</span>
                         </div>
-
                         <div class="flex gap-2 pt-1">
                             <button onclick="clearCart()" class="w-1/3 bg-white hover:bg-cream text-stone-700 font-bold py-2.5 rounded-full text-xs border border-cream-border transition">Reset</button>
                             <button onclick="prosesBayar()" id="btnBayar" class="w-2/3 bg-peri hover:bg-peri-dark text-white font-bold py-2.5 rounded-full text-sm shadow-sm transition">Bayar & Proses</button>
@@ -349,7 +277,6 @@
                 </div>
             </div>
 
-            <!-- Panel Antrean Pesanan Hari Ini -->
             <div class="glass-panel p-5 rounded-3xl">
                 <div class="flex justify-between items-center mb-3">
                     <div>
@@ -361,7 +288,47 @@
             </div>
         </div>
 
-        <!-- 2. TAB MENU -->
+        <!-- 2. TAB CHECKLIST HARIAN BARISTA & SOP -->
+        <div id="content-checklist" class="hidden space-y-6">
+            <div class="glass-panel p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h3 class="font-extrabold text-base text-peri">✅ Checklist Harian Barista & Review Owner</h3>
+                    <p class="text-[11px] text-stone-500">Foto otomatis dikompres ringan. Item yang sudah <b>✅ ACC Owner</b> otomatis terhapus besok harinya.</p>
+                </div>
+                <span id="checklistDateBadge" class="text-xs font-extrabold bg-sage-light text-sage-text px-3.5 py-1.5 rounded-full">Hari Ini</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Kolom Kiri: Daftar Master SOP (Owner bisa Tambah/Edit/Hapus) -->
+                <div class="glass-panel p-5 rounded-3xl h-fit space-y-4">
+                    <div>
+                        <h4 class="font-bold text-sm text-peri">📝 Daftar SOP Harian</h4>
+                        <p class="text-[11px] text-stone-500">Barista klik <b>📸 Upload Bukti</b> di setiap tugas yang sudah selesai.</p>
+                    </div>
+                    <form onsubmit="tambahSopItem(event)" class="owner-edit-box bg-white p-3.5 rounded-2xl border border-cream-border space-y-2.5 text-xs">
+                        <p class="font-extrabold text-peri text-[11px]">+ Tambah Poin SOP Baru (Khusus Owner)</p>
+                        <input type="text" id="sopJudulInput" required placeholder="Contoh: Opening - Lap Meja & Panaskan Mesin" class="w-full px-3 py-2 rounded-xl glass-input font-semibold">
+                        <input type="text" id="sopDeskInput" placeholder="Standar / detail pengecekan (opsional)" class="w-full px-3 py-2 rounded-xl glass-input">
+                        <button type="submit" class="w-full bg-peri hover:bg-peri-dark text-white font-bold py-2 rounded-full transition">+ Simpan Poin SOP</button>
+                    </form>
+                    <div id="sopMasterList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Kolom Kanan: Feed Bukti Foto Hari Ini & Review Owner -->
+                <div class="lg:col-span-2 glass-panel p-5 rounded-3xl space-y-4">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-sm text-peri">📸 Laporan Bukti Foto Barista</h4>
+                            <p class="text-[11px] text-stone-500">Owner dapat klik <b>✅ ACC</b> (auto-hapus malam hari) atau <b>💬 Comment / Miss</b> jika ada yang kurang.</p>
+                        </div>
+                        <span id="checklistProgressBadge" class="text-[11px] font-extrabold bg-peri-light text-peri px-3 py-1 rounded-full">0 Foto</span>
+                    </div>
+                    <div id="dailyChecklistFeed" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TAB MENU -->
         <div id="content-stok" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="owner-edit-box glass-panel p-5 rounded-3xl h-fit">
                 <h3 class="font-bold text-base mb-3 text-peri">Tambah Menu Baru</h3>
@@ -370,17 +337,14 @@
                         <label class="block font-bold text-stone-700 mb-1">Nama Menu</label>
                         <input type="text" id="prodNama" required placeholder="Contoh: Butter Croissant / Es Kopi" class="w-full px-3.5 py-2 rounded-xl glass-input font-semibold">
                     </div>
-
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Grup / Kategori Menu</label>
                         <select id="prodKategori" onchange="toggleNewCategoryInput()" class="w-full px-3.5 py-2 rounded-xl glass-input font-semibold"></select>
                     </div>
-
                     <div id="newCategoryWrapper" class="hidden">
                         <label class="block font-bold text-peri mb-1">Nama Grup / Series Baru:</label>
                         <input type="text" id="prodKategoriBaru" placeholder="Contoh: Bottled Series / Snack" class="w-full px-3.5 py-2 rounded-xl glass-input font-bold border-peri">
                     </div>
-
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Pilihan Ukuran Cup:</label>
                         <select id="prodHasCup" class="w-full px-3.5 py-2 rounded-xl glass-input font-semibold">
@@ -388,12 +352,10 @@
                             <option value="no">🥐 Harga Tunggal / Tanpa Cup (1 Harga Saja)</option>
                         </select>
                     </div>
-
                     <div>
                         <label class="block font-bold text-stone-700 mb-1">Harga (Rp)</label>
                         <input type="number" id="prodHarga" required placeholder="Harga Regular / Harga Tunggal" class="w-full px-3.5 py-2 rounded-xl glass-input font-bold">
                     </div>
-
                     <button type="submit" class="w-full bg-peri hover:bg-peri-dark text-white font-bold py-2.5 rounded-full text-sm transition">+ Simpan Menu</button>
                 </form>
             </div>
@@ -404,9 +366,8 @@
             </div>
         </div>
 
-        <!-- 3. TAB BAHAN, RESEP & GEMINI AI AUTO-RESEP -->
+        <!-- 4. TAB BAHAN, RESEP & GEMINI AI AUTO-RESEP -->
         <div id="content-resep" class="hidden space-y-6">
-            <!-- KOTAK INTEGRASI GEMINI AI AUTO-RESEP (HANYA OWNER) -->
             <div class="owner-edit-box glass-panel p-5 rounded-3xl border-2 border-peri/40 space-y-3">
                 <div class="flex flex-wrap justify-between items-center gap-2">
                     <div>
@@ -414,31 +375,17 @@
                         <h3 class="font-extrabold text-base text-peri mt-1">Auto-Input Resep Massal (Paste Catatan Resep)</h3>
                         <p class="text-[11px] text-stone-500">Paste semua resep sekaligus pakai bahasa santai. Gemini otomatis mencocokkan dengan daftar Menu & Gudang Bahanmu!</p>
                     </div>
-                    <button onclick="setGeminiApiKey()" id="btnSetApiKey" class="text-xs bg-white hover:bg-cream text-peri font-bold px-3.5 py-2 rounded-xl border border-peri/30 transition">
-                        🔑 Set Gemini API Key
-                    </button>
+                    <button onclick="setGeminiApiKey()" id="btnSetApiKey" class="text-xs bg-white hover:bg-cream text-peri font-bold px-3.5 py-2 rounded-xl border border-peri/30 transition">🔑 Set Gemini API Key</button>
                 </div>
-
-                <textarea id="aiRecipeInput" rows="4" placeholder="Contoh paste resep dari WA/Notes:
-Goozy Latte: espresso 30ml, fresh milk 120ml, butterscotch syrup 15ml, cup regular 1pcs
-Choco Matcha: choco powder 15gr, matcha powder 10gr, susu uht 130ml, cup regular 1pcs
-Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input leading-relaxed"></textarea>
-
+                <textarea id="aiRecipeInput" rows="4" placeholder="Contoh paste resep dari WA/Notes:&#10;Goozy Latte: espresso 30ml, fresh milk 120ml, butterscotch syrup 15ml, cup regular 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input leading-relaxed"></textarea>
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="analisaResepDenganGemini()" id="btnAnalisaAI" class="bg-peri hover:bg-peri-dark text-white font-bold px-5 py-2.5 rounded-full text-xs shadow-sm transition">
-                        ✨ Analisa Resep dengan Gemini AI
-                    </button>
-                    <button onclick="resetAIResep()" class="bg-white hover:bg-cream text-stone-600 font-bold px-4 py-2.5 rounded-full text-xs border border-cream-border transition">
-                        Bersihkan
-                    </button>
+                    <button onclick="analisaResepDenganGemini()" id="btnAnalisaAI" class="bg-peri hover:bg-peri-dark text-white font-bold px-5 py-2.5 rounded-full text-xs shadow-sm transition">✨ Analisa Resep dengan Gemini AI</button>
+                    <button onclick="resetAIResep()" class="bg-white hover:bg-cream text-stone-600 font-bold px-4 py-2.5 rounded-full text-xs border border-cream-border transition">Bersihkan</button>
                 </div>
-
                 <div id="aiPreviewBox" class="hidden bg-white p-4 rounded-2xl border border-cream-border space-y-3">
                     <div class="flex justify-between items-center">
                         <p class="text-xs font-extrabold text-peri">🔍 Hasil Analisa Gemini (<span id="aiMatchCount">0</span> Siap Disimpan):</p>
-                        <button onclick="simpanResepDariAI()" id="btnSimpanAI" class="bg-sage hover:bg-sage-dark text-sage-text font-extrabold px-4 py-1.5 rounded-full text-xs shadow-sm transition">
-                            🚀 Simpan Semua Resep ke Database
-                        </button>
+                        <button onclick="simpanResepDariAI()" id="btnSimpanAI" class="bg-sage hover:bg-sage-dark text-sage-text font-extrabold px-4 py-1.5 rounded-full text-xs shadow-sm transition">🚀 Simpan Semua Resep ke Database</button>
                     </div>
                     <div id="aiPreviewList" class="divide-y divide-cream-border text-xs max-h-56 overflow-y-auto"></div>
                 </div>
@@ -467,7 +414,6 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                         </form>
                         <div id="ingredientList" class="divide-y divide-cream-border text-xs max-h-80 overflow-y-auto pr-1"></div>
                     </div>
-
                     <div class="glass-panel p-5 rounded-3xl">
                         <h3 class="font-bold text-base mb-1 text-red-700">🗑️ Riwayat Waste / Tester / Spillage</h3>
                         <p class="text-[11px] text-stone-500 mb-3">Catatan bahan tumpah, basi, salah racik, atau tester.</p>
@@ -493,9 +439,8 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
             </div>
         </div>
 
-        <!-- 4. TAB ABSEN, LOKASI GPS & KEAMANAN PIN OWNER -->
+        <!-- 5. TAB ABSEN, LOKASI GPS & GAJI MINGGUAN -->
         <div id="content-absen" class="hidden space-y-6">
-            <!-- Pengaturan Lokasi GPS Booth & PIN Owner (Hanya Owner) -->
             <div class="owner-edit-box glass-panel p-5 rounded-3xl border-2 border-sage/60 space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-3">
                     <div>
@@ -521,7 +466,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                 <div id="employeeManagerList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2"></div>
             </div>
 
-           <div class="glass-panel p-5 rounded-3xl">
+            <div class="glass-panel p-5 rounded-3xl">
                 <h3 class="font-bold text-base mb-3 text-peri">Riwayat Absen & Titik GPS</h3>
                 <div id="attendanceList" class="divide-y divide-cream-border text-sm max-h-96 overflow-y-auto"></div>
             </div>
@@ -533,7 +478,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
             </div>
         </div>
 
-        <!-- 5. TAB KEUANGAN -->
+        <!-- 6. TAB KEUANGAN -->
         <div id="content-rekap" class="hidden space-y-6">
             <div class="flex flex-wrap justify-between items-center gap-3 glass-panel p-4 rounded-2xl">
                 <div class="flex gap-2">
@@ -545,8 +490,6 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                     <button onclick="exportLaporanCSV()" class="px-4 py-1.5 rounded-full text-xs font-bold bg-peri text-white shadow-sm">📥 Download Excel</button>
                 </div>
             </div>
-
-            <!-- PERINGATAN ANTI-BOCOR MODAL -->
             <div id="missingHppAlert" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-900 p-4 rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
                 <div>
                     <p class="font-extrabold">⚠️ Perhatian: Ada Menu Laku yang HPP-nya Masih Rp 0!</p>
@@ -556,7 +499,6 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                 <button onclick="switchTab('resep')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs shrink-0 transition">✨ Cek Resep</button>
             </div>
 
-            <!-- Ringkasan Nominal Keuangan -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
                 <div class="glass-panel p-4 rounded-2xl">
                     <p class="text-[11px] text-stone-500 font-bold">Total Omzet Kotor</p>
@@ -580,7 +522,6 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                 </div>
             </div>
 
-            <!-- PEMISAHAN KANTONG UANG: LACI TUNAI vs REKENING QRIS -->
             <div class="glass-panel p-5 rounded-3xl">
                 <h3 class="font-bold text-sm text-peri mb-3">🏦 Panduan Pembagian Kantong Uang (Anti-Terpakai Modal)</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -602,7 +543,6 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                 </div>
             </div>
 
-            <!-- Ringkasan Jumlah Terjual: Cup Reg, Cup Large, Non-Cup/Bakery -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div class="glass-panel p-4 rounded-2xl border-l-4 border-l-peri flex justify-between items-center">
                     <div>
@@ -627,7 +567,6 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
                 </div>
             </div>
 
-            <!-- LAPORAN PENJUALAN PER PRODUK -->
             <div class="glass-panel p-5 rounded-3xl">
                 <div class="flex justify-between items-center mb-3">
                     <div>
@@ -671,6 +610,53 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
         </div>
         <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm font-bold">⬇️</span>
     </button>
+
+    <!-- ================= MODAL UPLOAD / RE-UPLOAD FOTO CHECKLIST ================= -->
+    <div id="checklistUploadModal" class="hidden fixed inset-0 bg-stone-900/50 z-50 flex items-center justify-center p-4">
+        <div class="glass-modal rounded-3xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-cream-border pb-3">
+                <div>
+                    <h3 id="uploadSopModalTitle" class="font-extrabold text-base text-peri">📸 Upload Bukti Checklist</h3>
+                    <p id="uploadSopModalDesc" class="text-[11px] text-stone-500">Jepret foto langsung dari kamera HP</p>
+                </div>
+                <button onclick="tutupModalUploadChecklist()" class="w-7 h-7 rounded-full bg-white text-xs text-stone-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <input type="hidden" id="uploadSopId">
+                <input type="hidden" id="uploadExistingSubmissionId">
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Nama Barista yang Mengerjakan:</label>
+                    <select id="uploadBaristaNama" class="w-full px-3.5 py-2.5 rounded-xl glass-input font-bold"></select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Ambil / Pilih Foto Bukti:</label>
+                    <input type="file" id="checklistPhotoInput" accept="image/*" capture="environment" onchange="previewCompressedPhoto(event)" class="w-full p-2 rounded-xl glass-input text-xs font-semibold">
+                </div>
+
+                <div id="photoPreviewContainer" class="hidden bg-white p-2 rounded-2xl border border-cream-border text-center">
+                    <img id="photoPreviewImg" src="" alt="Preview" class="w-full max-h-48 object-cover rounded-xl mx-auto">
+                    <p id="photoSizeInfo" class="text-[10px] text-sage-text font-bold mt-1">Terkompres siap kirim</p>
+                </div>
+
+                <button id="btnKirimChecklist" onclick="submitChecklistPhoto()" class="w-full bg-peri hover:bg-peri-dark text-white font-bold py-3 rounded-full shadow-md transition">
+                    🚀 Kirim Bukti Foto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL ZOOM FOTO CHECKLIST ================= -->
+    <div id="zoomPhotoModal" onclick="tutupZoomPhoto()" class="hidden fixed inset-0 bg-stone-900/80 z-50 flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h4 id="zoomPhotoTitle" class="font-extrabold text-sm text-peri">Detail Foto Bukti</h4>
+                <button onclick="tutupZoomPhoto()" class="w-7 h-7 rounded-full bg-cream text-xs font-bold">✕</button>
+            </div>
+            <img id="zoomPhotoImg" src="" alt="Bukti Foto" class="w-full max-h-[70vh] object-contain rounded-2xl bg-stone-100">
+        </div>
+    </div>
 
     <!-- ================= MODAL EDIT MENU ================= -->
     <div id="editProductModal" class="hidden fixed inset-0 bg-stone-900/40 z-50 flex items-center justify-center p-4">
@@ -854,7 +840,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
         </div>
     </div>
 
-    <!-- MODAL ABSENSI (DENGAN DETEKSI GPS LOKASI) -->
+    <!-- MODAL ABSENSI -->
     <div id="attendanceModal" class="hidden fixed inset-0 bg-stone-900/40 z-50 flex items-center justify-center p-4">
         <div class="glass-modal rounded-3xl max-w-sm w-full p-6 space-y-4">
             <div class="flex justify-between items-center border-b border-cream-border pb-2">
@@ -911,6 +897,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
         const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let userRole = null, products = [], ingredients = [], recipes = [], allTransactions = [], allExpenses = [], employees = [], attendances = [];
+        let sopItems = [], dailyChecklists = [], compressedBase64Temp = '';
         let cart = [], activeCategory = 'Semua', rekapFilter = 'today', lastOrder = null;
         let posMode = 'normal', lastKantinOrder = null, aiParsedRecipes = [];
         let toastTimer = null, selectedMenuForCustom = null, selectedCustomSize = 'Reg', modalCustomQty = 1;
@@ -922,10 +909,7 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
         });
 
         function isOwner() { return userRole === 'owner'; }
-
-        function getOwnerPin() {
-            return localStorage.getItem('goozy_owner_pin') || '1234';
-        }
+        function getOwnerPin() { return localStorage.getItem('goozy_owner_pin') || '1234'; }
 
         function gantiPinOwner() {
             if (!isOwner()) return alert('Hanya Owner yang dapat mengganti PIN Owner.');
@@ -954,6 +938,282 @@ Croissant: croissant 1pcs" class="w-full p-3.5 rounded-2xl text-xs glass-input l
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
         }
+
+        // --- CHECKLIST HARIAN BARISTA, KOMPRESI FOTO & REVIEW OWNER (ACC / COMMENT) ---
+        function renderChecklistTab() {
+            const ownerMode = isOwner();
+            const dateBadge = document.getElementById('checklistDateBadge');
+            if (dateBadge) {
+                dateBadge.innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+            }
+
+            const sopListEl = document.getElementById('sopMasterList');
+            if (sopListEl) {
+                if (sopItems.length === 0) {
+                    sopListEl.innerHTML = `<p class="text-xs text-stone-400 py-3 text-center">Belum ada poin SOP.${ownerMode ? ' Tambahkan lewat form di atas.' : ''}</p>`;
+                } else {
+                    sopListEl.innerHTML = sopItems.map((s, idx) => {
+                        const existingToday = dailyChecklists.find(c => c.sop_id === s.id);
+                        return `
+                            <div class="p-3.5 rounded-2xl glass-card space-y-2.5">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <span class="text-[10px] font-extrabold text-peri bg-peri-light px-2 py-0.5 rounded-full">SOP #${idx + 1}</span>
+                                        <h4 class="font-extrabold text-xs text-stone-900 mt-1">${s.judul}</h4>
+                                        ${s.deskripsi ? `<p class="text-[11px] text-stone-500 mt-0.5">${s.deskripsi}</p>` : ''}
+                                    </div>
+                                    ${ownerMode ? `
+                                    <div class="flex gap-1 shrink-0">
+                                        <button onclick="editSopItem(${s.id})" title="Edit SOP" class="text-[10px] bg-cream-soft hover:bg-cream text-stone-700 font-bold px-2 py-1 rounded-lg border border-cream-border">✏️</button>
+                                        <button onclick="hapusSopItem(${s.id})" title="Hapus SOP" class="text-[10px] bg-red-50 hover:bg-red-100 text-red-600 font-bold px-2 py-1 rounded-lg">🗑️</button>
+                                    </div>` : ''}
+                                </div>
+                                <div class="pt-2 border-t border-cream-border flex justify-between items-center">
+                                    <span class="text-[10px] font-bold ${existingToday ? (existingToday.status === 'ACC' ? 'text-emerald-700' : (existingToday.status === 'Revisi' ? 'text-red-600' : 'text-amber-700')) : 'text-stone-400'}">
+                                        ${existingToday ? (existingToday.status === 'ACC' ? '✅ Sudah ACC' : (existingToday.status === 'Revisi' ? '⚠️ Perlu Revisi' : '⏳ Menunggu ACC')) : 'Belum difoto hari ini'}
+                                    </span>
+                                    <button onclick="bukaModalUploadChecklist(${s.id}, ${existingToday ? existingToday.id : 'null'})" class="text-[11px] bg-peri hover:bg-peri-dark text-white font-bold px-3 py-1.5 rounded-xl transition">
+                                        📸 ${existingToday ? 'Ganti / Upload Ulang' : 'Upload Bukti'}
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            const feedEl = document.getElementById('dailyChecklistFeed');
+            const progBadge = document.getElementById('checklistProgressBadge');
+            if (progBadge) progBadge.innerText = `${dailyChecklists.length} Foto Hari Ini`;
+
+            if (feedEl) {
+                if (dailyChecklists.length === 0) {
+                    feedEl.innerHTML = `<p class="text-xs text-stone-400 col-span-full py-6 text-center">Belum ada foto checklist yang diupload hari ini.</p>`;
+                } else {
+                    feedEl.innerHTML = dailyChecklists.map(item => {
+                        const jam = new Date(item.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                        const isAcc = item.status === 'ACC';
+                        const isRevisi = item.status === 'Revisi';
+                        const badgeClass = isAcc ? 'bg-emerald-100 text-emerald-800' : (isRevisi ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800');
+                        const badgeText = isAcc ? '✅ ACC (Auto-hapus malam ini)' : (isRevisi ? '⚠️ Revisi / Kurang' : '⏳ Menunggu ACC Owner');
+
+                        return `
+                            <div class="p-3.5 rounded-2xl glass-card flex flex-col justify-between gap-3 border-2 ${isAcc ? 'border-emerald-300' : (isRevisi ? 'border-red-300' : 'border-cream-border')}">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-start gap-2">
+                                        <div>
+                                            <p class="text-[10px] font-bold text-stone-400">👤 ${item.nama_karyawan} • ${jam}</p>
+                                            <h4 class="font-extrabold text-xs text-stone-900 mt-0.5">${item.judul_sop}</h4>
+                                        </div>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${badgeClass}">${badgeText}</span>
+                                    </div>
+
+                                    <div onclick="bukaZoomPhoto(${item.id})" class="cursor-pointer relative group overflow-hidden rounded-xl border border-cream-border bg-stone-100">
+                                        <img src="${item.foto_base64}" alt="Bukti SOP" class="w-full h-44 object-cover group-hover:scale-105 transition duration-200">
+                                        <span class="absolute bottom-2 right-2 bg-stone-900/75 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">🔍 Perbesar</span>
+                                    </div>
+
+                                    ${item.owner_comment ? `
+                                        <div class="p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
+                                            <p class="font-extrabold text-[10px] uppercase tracking-wider text-red-700">💬 Catatan / Miss dari Owner:</p>
+                                            <p class="font-semibold mt-0.5">${item.owner_comment}</p>
+                                        </div>
+                                    ` : ''}
+                                </div>
+
+                                <div class="pt-2 border-t border-cream-border flex flex-wrap gap-1.5">
+                                    ${ownerMode ? `
+                                        <button onclick="accChecklistItem(${item.id})" class="flex-1 bg-sage hover:bg-sage-dark text-sage-text font-extrabold py-2 px-3 rounded-xl text-[11px] transition">
+                                            ✅ ACC
+                                        </button>
+                                        <button onclick="commentChecklistItem(${item.id})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold py-2 px-3 rounded-xl text-[11px] transition">
+                                            💬 Comment / Miss
+                                        </button>
+                                        <button onclick="hapusChecklistSubmission(${item.id})" title="Hapus Sekarang" class="bg-red-50 hover:bg-red-100 text-red-600 font-bold py-2 px-2.5 rounded-xl text-[11px] transition">
+                                            🗑️
+                                        </button>
+                                    ` : `
+                                        <button onclick="bukaModalUploadChecklist(${item.sop_id}, ${item.id})" class="w-full bg-peri hover:bg-peri-dark text-white font-bold py-2 rounded-xl text-[11px] transition">
+                                            📸 Upload Ulang Foto Perbaikan
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        async function tambahSopItem(e) {
+            e.preventDefault();
+            if (!isOwner()) return alert('Hanya Owner yang bisa menambah SOP.');
+            const judul = document.getElementById('sopJudulInput').value.trim();
+            const deskripsi = document.getElementById('sopDeskInput').value.trim();
+            if (!judul) return;
+            const { error } = await db.from('sop_items').insert([{ judul, deskripsi, urutan: sopItems.length + 1 }]);
+            if (error) return alert('Pastikan tabel sop_items sudah dibuat di Supabase SQL Editor.\nError: ' + error.message);
+            e.target.reset();
+            showQuickToast('✅ Poin SOP ditambahkan!');
+            loadAllData();
+        }
+
+        async function editSopItem(id) {
+            if (!isOwner()) return;
+            const s = sopItems.find(x => x.id === id);
+            if (!s) return;
+            const judulBaru = prompt('Edit Judul SOP:', s.judul);
+            if (judulBaru === null || !judulBaru.trim()) return;
+            const deskBaru = prompt('Edit Standar / Keterangan SOP (kosongkan jika tidak ada):', s.deskripsi || '');
+            if (deskBaru === null) return;
+            await db.from('sop_items').update({ judul: judulBaru.trim(), deskripsi: deskBaru.trim() }).eq('id', id);
+            showQuickToast('✅ SOP diperbarui!');
+            loadAllData();
+        }
+
+        async function hapusSopItem(id) {
+            if (!isOwner()) return;
+            if (!confirm('Hapus poin SOP ini dari daftar master?')) return;
+            await db.from('sop_items').delete().eq('id', id);
+            showQuickToast('🗑️ SOP dihapus.');
+            loadAllData();
+        }
+
+        function bukaModalUploadChecklist(sopId, existingSubId = null) {
+            const s = sopItems.find(x => x.id === sopId);
+            document.getElementById('uploadSopId').value = sopId;
+            document.getElementById('uploadExistingSubmissionId').value = existingSubId || '';
+            document.getElementById('uploadSopModalTitle').innerText = s ? `📸 ${s.judul}` : '📸 Upload Bukti Checklist';
+            document.getElementById('uploadSopModalDesc').innerText = s?.deskripsi || 'Jepret foto kondisi terkini agar bisa dicek Owner.';
+            document.getElementById('checklistPhotoInput').value = '';
+            document.getElementById('photoPreviewContainer').classList.add('hidden');
+            compressedBase64Temp = '';
+
+            const selBarista = document.getElementById('uploadBaristaNama');
+            const names = employees.map(e => e.nama_karyawan);
+            if (!isOwner() && userRole && !names.includes(userRole)) names.unshift(userRole);
+            if (names.length === 0) names.push(userRole || 'Barista');
+            selBarista.innerHTML = names.map(n => `<option value="${n}" ${n === userRole ? 'selected' : ''}>${n}</option>`).join('');
+
+            document.getElementById('checklistUploadModal').classList.remove('hidden');
+        }
+
+        function tutupModalUploadChecklist() {
+            document.getElementById('checklistUploadModal').classList.add('hidden');
+            compressedBase64Temp = '';
+        }
+
+        function previewCompressedPhoto(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 720;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    compressedBase64Temp = canvas.toDataURL('image/jpeg', 0.6);
+                    const kb = Math.round((compressedBase64Temp.length * 3) / 4 / 1024);
+
+                    document.getElementById('photoPreviewImg').src = compressedBase64Temp;
+                    document.getElementById('photoSizeInfo').innerText = `✅ Ukuran terkompres: ~${kb} KB (Ringan)`;
+                    document.getElementById('photoPreviewContainer').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function submitChecklistPhoto() {
+            if (!compressedBase64Temp) return alert('Ambil atau pilih foto buktinya dulu ya!');
+            const sopId = parseInt(document.getElementById('uploadSopId').value);
+            const existingSubId = document.getElementById('uploadExistingSubmissionId').value;
+            const namaBarista = document.getElementById('uploadBaristaNama').value || 'Barista';
+            const sopObj = sopItems.find(x => x.id === sopId);
+            const judulSop = sopObj ? sopObj.judul : 'Checklist Harian';
+
+            const btn = document.getElementById('btnKirimChecklist');
+            btn.disabled = true;
+            btn.innerText = '⏳ Mengirim foto...';
+
+            try {
+                if (existingSubId) {
+                    const { error } = await db.from('daily_checklists').update({
+                        nama_karyawan: namaBarista,
+                        foto_base64: compressedBase64Temp,
+                        status: 'Menunggu Review',
+                        owner_comment: '',
+                        created_at: new Date().toISOString()
+                    }).eq('id', parseInt(existingSubId));
+                    if (error) throw error;
+                } else {
+                    const { error } = await db.from('daily_checklists').insert([{
+                        sop_id: sopId,
+                        judul_sop: judulSop,
+                        nama_karyawan: namaBarista,
+                        foto_base64: compressedBase64Temp,
+                        status: 'Menunggu Review',
+                        owner_comment: ''
+                    }]);
+                    if (error) throw error;
+                }
+                tutupModalUploadChecklist();
+                showQuickToast('✅ Bukti foto terkirim!');
+                loadAllData();
+            } catch (err) {
+                alert('Gagal mengirim foto (pastikan tabel daily_checklists sudah dibuat di Supabase): ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = '🚀 Kirim Bukti Foto';
+            }
+        }
+
+        async function accChecklistItem(id) {
+            if (!isOwner()) return alert('Hanya Owner yang dapat melakukan ACC.');
+            await db.from('daily_checklists').update({ status: 'ACC', owner_comment: '' }).eq('id', id);
+            showQuickToast('✅ Di-ACC! Otomatis terhapus saat pergantian malam.');
+            loadAllData();
+        }
+
+        async function commentChecklistItem(id) {
+            if (!isOwner()) return alert('Hanya Owner yang dapat memberi komentar.');
+            const item = dailyChecklists.find(x => x.id === id);
+            const note = prompt('Tulis apa yang kurang / miss dari foto ini:', item?.owner_comment || '');
+            if (note === null) return;
+            await db.from('daily_checklists').update({
+                status: 'Revisi',
+                owner_comment: note.trim() || 'Tolong dicek dan dirapikan ulang ya.'
+            }).eq('id', id);
+            showQuickToast('💬 Catatan revisi dikirim ke barista!');
+            loadAllData();
+        }
+
+        async function hapusChecklistSubmission(id) {
+            if (!isOwner()) return;
+            if (!confirm('Hapus foto checklist ini sekarang?')) return;
+            await db.from('daily_checklists').delete().eq('id', id);
+            showQuickToast('🗑️ Foto checklist dihapus.');
+            loadAllData();
+        }
+
+        function bukaZoomPhoto(id) {
+            const item = dailyChecklists.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('zoomPhotoTitle').innerText = `${item.judul_sop} (${item.nama_karyawan})`;
+            document.getElementById('zoomPhotoImg').src = item.foto_base64;
+            document.getElementById('zoomPhotoModal').classList.remove('hidden');
+        }
+        function tutupZoomPhoto() { document.getElementById('zoomPhotoModal').classList.add('hidden'); }
 
         // --- PENGATURAN LOKASI GPS BOOTH / KANTIN ---
         function getBoothLocation() {
@@ -1316,7 +1576,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             );
         }
 
-        // --- LOGIN & HAK AKSES (OWNER vs KARYAWAN VIEW-ONLY) ---
+        // --- LOGIN & HAK AKSES ---
         async function toggleStaffMode() {
             if (!userRole) {
                 const inputPin = prompt('Masukkan PIN Owner atau PIN Karyawan:');
@@ -1357,7 +1617,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         }
 
         function switchTab(tab) {
-            ['pos', 'stok', 'resep', 'absen', 'rekap'].forEach(t => {
+            ['pos', 'checklist', 'stok', 'resep', 'absen', 'rekap'].forEach(t => {
                 const btn = document.getElementById('tab-' + t), content = document.getElementById('content-' + t);
                 if (btn) btn.className = 'px-4 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-cream shrink-0 transition flex items-center gap-1.5';
                 if (content) content.classList.add('hidden');
@@ -1369,7 +1629,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
 
         async function loadAllData() {
             try {
-                const [p, i, r, t, e, f, emp, att] = await Promise.all([
+                const [p, i, r, t, e, f, emp, att, sops, checks] = await Promise.all([
                     db.from('products').select('*').order('id'),
                     db.from('ingredients').select('*').order('nama_bahan'),
                     db.from('recipes').select('*'),
@@ -1377,17 +1637,33 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                     db.from('expenses').select('*').order('id', { ascending: false }),
                     db.from('feedbacks').select('*').order('id', { ascending: false }),
                     db.from('employees').select('*').order('id'),
-                    db.from('attendances').select('*').order('id', { ascending: false })
+                    db.from('attendances').select('*').order('id', { ascending: false }),
+                    db.from('sop_items').select('*').order('urutan').then(res => res, () => ({ data: [] })),
+                    db.from('daily_checklists').select('*').order('id', { ascending: false }).then(res => res, () => ({ data: [] }))
                 ]);
                 products = deduplicateProducts(p.data || []);
                 ingredients = i.data || []; recipes = r.data || [];
                 allTransactions = t.data || []; allExpenses = e.data || [];
                 employees = emp.data || []; attendances = att.data || [];
+                sopItems = sops.data || [];
+
+                const rawChecks = checks.data || [];
+                const expiredAccIds = rawChecks
+                    .filter(c => c.status === 'ACC' && !isToday(c.created_at))
+                    .map(c => c.id);
+
+                if (expiredAccIds.length > 0) {
+                    await db.from('daily_checklists').delete().in('id', expiredAccIds);
+                    dailyChecklists = rawChecks.filter(c => !expiredAccIds.includes(c.id));
+                } else {
+                    dailyChecklists = rawChecks;
+                }
                 
                 checkLowStockAlert();
                 updateBoothLocationUI();
                 renderPOS();
                 renderRecentOrdersPOS();
+                renderChecklistTab();
                 renderStok();
                 renderBahanDanResep();
                 renderAbsensiKaryawan();
@@ -1997,7 +2273,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             tampilkanModalStruk();
         }
 
-        // --- KELOLA KARYAWAN (EDIT NAMA, PIN, HAPUS) & RIWAYAT ABSEN GPS ---
+        // --- KELOLA KARYAWAN, HAPUS ABSEN & GAJI MINGGUAN ---
         function renderAbsensiKaryawan() {
             const ownerMode = isOwner();
             document.getElementById('employeeManagerList').innerHTML = employees.map(e => `
@@ -2008,9 +2284,9 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                     </div>
                     ${ownerMode ? `
                     <div class="flex gap-1.5">
-                        <button onclick="editNamaKaryawan(${e.id}, '${e.nama_karyawan.replace(/'/g, "\\'")}')" class="text-stone-700 font-bold bg-cream-soft hover:bg-cream px-2.5 py-1.5 rounded-xl border border-cream-border transition">✏️ Nama</button>
-                        <button onclick="gantiPinKaryawan(${e.id}, '${e.nama_karyawan.replace(/'/g, "\\'")}')" class="text-peri font-bold bg-peri-light hover:bg-peri hover:text-white px-2.5 py-1.5 rounded-xl transition">🔑 PIN</button>
-                        <button onclick="hapusKaryawan(${e.id}, '${e.nama_karyawan.replace(/'/g, "\\'")}')" class="text-red-600 font-bold bg-red-50 hover:bg-red-100 px-2.5 py-1.5 rounded-xl transition">🗑️</button>
+                        <button onclick="editNamaKaryawan(${e.id})" class="text-stone-700 font-bold bg-cream-soft hover:bg-cream px-2.5 py-1.5 rounded-xl border border-cream-border transition">✏️ Nama</button>
+                        <button onclick="gantiPinKaryawan(${e.id})" class="text-peri font-bold bg-peri-light hover:bg-peri hover:text-white px-2.5 py-1.5 rounded-xl transition">🔑 PIN</button>
+                        <button onclick="hapusKaryawan(${e.id})" class="text-red-600 font-bold bg-red-50 hover:bg-red-100 px-2.5 py-1.5 rounded-xl transition">🗑️</button>
                     </div>` : `<span class="text-[10px] font-bold bg-sage-light text-sage-text px-2.5 py-1 rounded-full">Staff Aktif</span>`}
                 </div>
             `).join('');
@@ -2028,7 +2304,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                     <div class="flex items-center gap-2.5 shrink-0">
                         <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-sage-light text-sage-text">${cleanStatus}</span>
                         <b>Rp ${a.gaji_harian.toLocaleString('id-ID')}</b>
-                        ${ownerMode ? `<button onclick="hapusAbsen(${a.id}, '${(a.nama_karyawan || '').replace(/'/g, "\\'")}')" title="Hapus Riwayat" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2 py-1 rounded-lg font-bold transition">🗑️</button>` : ''}
+                        ${ownerMode ? `<button onclick="hapusAbsen(${a.id})" title="Hapus Riwayat" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2 py-1 rounded-lg font-bold transition">🗑️</button>` : ''}
                     </div>
                 </div>
             `;}).join('');
@@ -2036,9 +2312,10 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             renderGajiMingguan();
         }
 
-        async function hapusAbsen(id, nama) {
+        async function hapusAbsen(id) {
             if (!isOwner()) return alert('Hanya Owner yang dapat menghapus riwayat absen.');
-            const pin = prompt(`Verifikasi PIN Owner untuk menghapus riwayat absen "${nama}":`);
+            const a = attendances.find(x => x.id === id);
+            const pin = prompt(`Verifikasi PIN Owner untuk menghapus riwayat absen "${a?.nama_karyawan || ''}":`);
             if (pin === null) return;
             if (pin.trim() !== getOwnerPin()) return alert('❌ PIN Owner salah! Data tidak dihapus.');
             const { error } = await db.from('attendances').delete().eq('id', id);
@@ -2111,28 +2388,32 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             }).join('');
         }
 
-        async function hapusAbsen(id, nama) {
-            if (!isOwner()) return alert('Hanya Owner yang dapat menghapus riwayat absen.');
-            const pin = prompt(`Verifikasi PIN Owner untuk menghapus riwayat absen "${nama}":`);
-            if (pin === null) return;
-            if (pin.trim() !== getOwnerPin()) return alert('❌ PIN Owner salah! Data tidak dihapus.');
-            const { error } = await db.from('attendances').delete().eq('id', id);
-            if (error) return alert('Gagal menghapus: ' + error.message);
-            showQuickToast('🗑️ Riwayat absen dihapus.');
+        async function editNamaKaryawan(id) {
+            if (!isOwner()) return;
+            const e = employees.find(x => x.id === id);
+            if (!e) return;
+            const namaBaru = prompt(`Ganti nama karyawan "${e.nama_karyawan}" menjadi:`, e.nama_karyawan);
+            if (!namaBaru || !namaBaru.trim()) return;
+            await db.from('employees').update({ nama_karyawan: namaBaru.trim() }).eq('id', id);
+            showQuickToast('✅ Nama karyawan diperbarui!');
             loadAllData();
         }
-        async function gantiPinKaryawan(id, nama) {
+        async function gantiPinKaryawan(id) {
             if (!isOwner()) return;
-            const p = prompt(`Masukkan PIN baru untuk ${nama}:`);
+            const e = employees.find(x => x.id === id);
+            if (!e) return;
+            const p = prompt(`Masukkan PIN baru untuk ${e.nama_karyawan}:`);
             if (p && p.trim()) {
                 await db.from('employees').update({ pin: p.trim() }).eq('id', id);
                 showQuickToast('✅ PIN karyawan diperbarui!');
                 loadAllData();
             }
         }
-        async function hapusKaryawan(id, nama) {
+        async function hapusKaryawan(id) {
             if (!isOwner()) return;
-            if (!confirm(`Hapus karyawan "${nama}" dari daftar?`)) return;
+            const e = employees.find(x => x.id === id);
+            if (!e) return;
+            if (!confirm(`Hapus karyawan "${e.nama_karyawan}" dari daftar?`)) return;
             await db.from('employees').delete().eq('id', id);
             showQuickToast('🗑️ Karyawan dihapus.');
             loadAllData();
@@ -2147,7 +2428,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             }
         }
 
-        // --- BAHAN BAKU & RESEP (HANYA OWNER BISA UBAH) ---
+        // --- BAHAN BAKU & RESEP ---
         function renderBahanDanResep() {
             const ownerMode = isOwner();
             document.getElementById('ingredientList').innerHTML = ingredients.map(i => `
@@ -2158,7 +2439,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                     </div>
                     ${ownerMode ? `
                     <div class="flex items-center gap-1.5">
-                        <button onclick="restockBahan(${i.id}, '${i.nama_bahan}', ${i.stok_bahan})" class="px-2.5 py-1 bg-sage-light text-sage-text font-bold rounded-lg border border-sage">+ Restock</button>
+                        <button onclick="restockBahan(${i.id})" class="px-2.5 py-1 bg-sage-light text-sage-text font-bold rounded-lg border border-sage">+ Restock</button>
                         <button onclick="hapusBahan(${i.id})" class="text-red-500 font-bold px-2 py-1">✕</button>
                     </div>` : ''}
                 </div>
@@ -2203,11 +2484,13 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             }).join('');
         }
 
-        async function restockBahan(id, nama, stokSekarang) {
+        async function restockBahan(id) {
             if (!isOwner()) return;
-            const tambah = prompt(`Masukkan jumlah tambahan stok untuk ${nama} (Stok saat ini: ${stokSekarang}):`);
+            const b = ingredients.find(x => x.id === id);
+            if (!b) return;
+            const tambah = prompt(`Masukkan jumlah tambahan stok untuk ${b.nama_bahan} (Stok saat ini: ${b.stok_bahan}):`);
             if (!tambah || isNaN(parseFloat(tambah))) return;
-            await db.from('ingredients').update({ stok_bahan: Number(stokSekarang) + parseFloat(tambah) }).eq('id', id);
+            await db.from('ingredients').update({ stok_bahan: Number(b.stok_bahan) + parseFloat(tambah) }).eq('id', id);
             loadAllData();
         }
         async function tambahBahan(e) { e.preventDefault(); if (!isOwner()) return; await db.from('ingredients').insert([{ nama_bahan: document.getElementById('ingNama').value, satuan: document.getElementById('ingSatuan').value, stok_bahan: parseFloat(document.getElementById('ingStok').value), harga_satuan: parseFloat(document.getElementById('ingHargaSatuan').value)||0 }]); e.target.reset(); loadAllData(); }
@@ -2573,7 +2856,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             window.open(`https://api.whatsapp.com/send?phone=${no}&text=${encodeURIComponent(t)}`, '_blank');
         }
 
-        // --- KELOLA DAFTAR MENU, EDIT & DUPLIKAT (HANYA OWNER BISA UBAH) ---
+        // --- KELOLA DAFTAR MENU, EDIT & DUPLIKAT ---
         function toggleNewCategoryInput() {
             const val = document.getElementById('prodKategori').value;
             const wrap = document.getElementById('newCategoryWrapper'), inp = document.getElementById('prodKategoriBaru');
