@@ -142,7 +142,7 @@
     <main id="staffView" class="hidden max-w-6xl mx-auto w-full px-4 py-6 flex-1 pb-24 lg:pb-8">
 
         <div id="staffReadOnlyBanner" class="hidden bg-peri-light border border-peri/30 text-peri-dark p-3 rounded-2xl mb-4 text-xs font-bold flex items-center justify-between">
-            <span>👀 Mode Karyawan (View-Only): Kamu bisa melihat data & upload foto Checklist SOP, tapi hanya Owner yang bisa mengubah/menghapus data.</span>
+            <span>👀 Mode Karyawan (View-Only): Kamu bisa melihat data, upload Checklist SOP, & scan struk belanja, tapi hanya Owner yang bisa mengubah/menghapus data.</span>
         </div>
 
         <div id="lowStockAlert" class="hidden bg-red-50 border border-red-200 text-red-800 p-3.5 rounded-2xl mb-4 text-xs font-semibold flex items-center justify-between shadow-sm">
@@ -299,7 +299,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Kolom Kiri: Daftar Master SOP (Owner bisa Tambah/Edit/Hapus) -->
                 <div class="glass-panel p-5 rounded-3xl h-fit space-y-4">
                     <div>
                         <h4 class="font-bold text-sm text-peri">📝 Daftar SOP Harian</h4>
@@ -314,7 +313,6 @@
                     <div id="sopMasterList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
                 </div>
 
-                <!-- Kolom Kanan: Feed Bukti Foto Hari Ini & Review Owner -->
                 <div class="lg:col-span-2 glass-panel p-5 rounded-3xl space-y-4">
                     <div class="flex justify-between items-center">
                         <div>
@@ -478,12 +476,14 @@
             </div>
         </div>
 
-        <!-- 6. TAB KEUANGAN -->
+        <!-- 6. TAB KEUANGAN (FILTER TANGGAL & BULAN PRESISI) -->
         <div id="content-rekap" class="hidden space-y-6">
             <div class="flex flex-wrap justify-between items-center gap-3 glass-panel p-4 rounded-2xl">
-                <div class="flex gap-2">
-                    <button onclick="setFilterRekap('today')" id="btnFilterToday" class="px-4 py-1.5 rounded-full text-xs font-bold bg-peri text-white">Hari Ini</button>
-                    <button onclick="setFilterRekap('all')" id="btnFilterAll" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-cream-border">Semua</button>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="setFilterRekap('today')" id="btnFilterToday" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-peri text-white">Hari Ini</button>
+                    <button onclick="setFilterRekap('all')" id="btnFilterAll" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-cream-border">Semua</button>
+                    <input type="date" id="filterTanggal" onchange="setFilterRekap('date')" title="Filter Tanggal Presisi" class="px-3 py-1 rounded-full text-xs font-bold glass-input text-stone-700">
+                    <input type="month" id="filterBulan" onchange="setFilterRekap('month')" title="Filter Bulan Presisi" class="px-3 py-1 rounded-full text-xs font-bold glass-input text-stone-700">
                 </div>
                 <div class="flex gap-2">
                     <button onclick="kirimRekapShiftWA()" class="px-4 py-1.5 rounded-full text-xs font-bold bg-sage text-sage-text shadow-sm">📲 Kirim Rekap ke WA</button>
@@ -588,6 +588,31 @@
                 </div>
                 <div class="glass-panel p-5 rounded-3xl">
                     <h3 class="font-bold text-base mb-2 text-peri">Pengeluaran</h3>
+
+                    <!-- SCAN STRUK BELANJA VIA GEMINI AI -->
+                    <div class="bg-peri-light/60 border border-peri/30 p-3 rounded-2xl mb-3 space-y-2.5">
+                        <div class="flex justify-between items-center gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-peri">📸 Scan Struk Belanja (AI)</p>
+                                <p class="text-[10px] text-stone-600">Foto struk belanja, Gemini otomatis baca item & nominal untuk di-crosscheck.</p>
+                            </div>
+                            <label class="cursor-pointer bg-peri hover:bg-peri-dark text-white text-[11px] font-bold px-3 py-2 rounded-xl shadow-sm shrink-0 transition">
+                                📷 Foto Struk
+                                <input type="file" id="receiptScanInput" accept="image/*" capture="environment" onchange="prosesScanStrukBelanja(event)" class="hidden">
+                            </label>
+                        </div>
+                        <p id="scanStrukStatus" class="hidden text-[11px] font-bold text-peri animate-pulse">⏳ Gemini sedang membaca struk...</p>
+                        
+                        <div id="scanStrukPreviewBox" class="hidden bg-white p-3 rounded-xl border border-cream-border space-y-2">
+                            <p class="text-[11px] font-extrabold text-stone-800">🔍 Crosscheck Hasil Struk (Bisa diedit sebelum simpan):</p>
+                            <div id="scanStrukItemsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                            <div class="flex gap-2 pt-2 border-t border-cream-border">
+                                <button type="button" onclick="batalScanStruk()" class="w-1/3 bg-cream-soft text-stone-600 font-bold py-1.5 rounded-xl text-[11px]">Batal</button>
+                                <button type="button" onclick="simpanHasilScanStruk()" class="w-2/3 bg-sage hover:bg-sage-dark text-sage-text font-extrabold py-1.5 rounded-xl text-[11px] shadow-sm">✅ Simpan ke Pengeluaran</button>
+                            </div>
+                        </div>
+                    </div>
+
                     <form onsubmit="tambahPengeluaran(event)" class="owner-edit-box space-y-2 mb-4">
                         <input type="text" id="expKet" required placeholder="Beli Es Batu" class="w-full px-3 py-1.5 rounded-xl text-xs glass-input">
                         <div class="flex gap-2">
@@ -897,7 +922,7 @@
         const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         let userRole = null, products = [], ingredients = [], recipes = [], allTransactions = [], allExpenses = [], employees = [], attendances = [];
-        let sopItems = [], dailyChecklists = [], compressedBase64Temp = '';
+        let sopItems = [], dailyChecklists = [], compressedBase64Temp = '', scannedReceiptItems = [];
         let cart = [], activeCategory = 'Semua', rekapFilter = 'today', lastOrder = null;
         let posMode = 'normal', lastKantinOrder = null, aiParsedRecipes = [];
         let toastTimer = null, selectedMenuForCustom = null, selectedCustomSize = 'Reg', modalCustomQty = 1;
@@ -1214,6 +1239,131 @@
             document.getElementById('zoomPhotoModal').classList.remove('hidden');
         }
         function tutupZoomPhoto() { document.getElementById('zoomPhotoModal').classList.add('hidden'); }
+
+        // --- SCAN STRUK BELANJA DENGAN GEMINI VISION AI ---
+        function batalScanStruk() {
+            scannedReceiptItems = [];
+            document.getElementById('scanStrukPreviewBox').classList.add('hidden');
+            document.getElementById('receiptScanInput').value = '';
+        }
+
+        function renderScannedReceiptPreview() {
+            const list = document.getElementById('scanStrukItemsList');
+            if (scannedReceiptItems.length === 0) {
+                list.innerHTML = '<p class="text-[11px] text-stone-400">Tidak ada item.</p>';
+                return;
+            }
+            list.innerHTML = scannedReceiptItems.map((item, idx) => `
+                <div class="flex items-center gap-1.5 text-xs">
+                    <input type="text" value="${(item.nama || '').replace(/"/g, '&quot;')}" onchange="scannedReceiptItems[${idx}].nama = this.value" class="flex-1 px-2 py-1 rounded-lg glass-input text-[11px] font-semibold" placeholder="Nama barang">
+                    <input type="number" value="${item.nominal || 0}" onchange="scannedReceiptItems[${idx}].nominal = parseInt(this.value) || 0" class="w-24 px-2 py-1 rounded-lg glass-input text-[11px] font-bold text-right" placeholder="Rp">
+                    <button type="button" onclick="scannedReceiptItems.splice(${idx}, 1); renderScannedReceiptPreview();" class="text-red-500 font-bold px-1.5">✕</button>
+                </div>
+            `).join('');
+        }
+
+        async function prosesScanStrukBelanja(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const apiKey = localStorage.getItem('goozy_gemini_key');
+            if (!apiKey) {
+                event.target.value = '';
+                return alert('Gemini API Key belum diatur di browser ini. Minta Owner set dulu di tab Bahan, Resep & AI.');
+            }
+
+            const statusEl = document.getElementById('scanStrukStatus');
+            statusEl.classList.remove('hidden');
+            statusEl.innerText = '⏳ Mengompres & membaca struk dengan Gemini AI...';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = async function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 1024;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const base64Data = canvas.toDataURL('image/jpeg', 0.75).split(',')[1];
+
+                    const promptText = `Baca foto struk belanja ini dengan teliti. Ekstrak daftar barang yang dibeli beserta harga total per baris barang tersebut (dalam Rupiah angka bulat tanpa titik/koma).
+Kembalikan HANYA JSON array valid tanpa markdown/teks lain dengan format:
+[{"nama": "Nama Barang (qty)", "nominal": 15000}]
+Jangan masukkan baris Subtotal, Total, Tunai, Kembalian, atau PPN jika sudah termasuk di harga barang.`;
+
+                    try {
+                        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                        const listJson = await listRes.json();
+                        if (listJson.error) throw new Error(listJson.error.message);
+
+                        const availableModels = (listJson.models || [])
+                            .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+                            .map(m => m.name.replace('models/', ''))
+                            .filter(name => name.includes('gemini') && !name.includes('embedding'))
+                            .sort((a, b) => (b.includes('flash') ? 1 : 0) - (a.includes('flash') ? 1 : 0));
+
+                        let data = null, lastError = '';
+                        for (const modelName of availableModels.slice(0, 5)) {
+                            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: [{
+                                        parts: [
+                                            { text: promptText },
+                                            { inline_data: { mime_type: 'image/jpeg', data: base64Data } }
+                                        ]
+                                    }],
+                                    generationConfig: { responseMimeType: 'application/json' }
+                                })
+                            });
+                            const json = await res.json();
+                            if (!json.error) { data = json; break; }
+                            lastError = json.error.message;
+                        }
+
+                        if (!data) throw new Error(lastError || 'Gagal membaca struk.');
+                        const textOut = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+                        const parsed = JSON.parse(textOut.replace(/```json|```/g, '').trim());
+                        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('Tidak ada item belanja yang terbaca di struk.');
+
+                        scannedReceiptItems = parsed;
+                        renderScannedReceiptPreview();
+                        document.getElementById('scanStrukPreviewBox').classList.remove('hidden');
+                    } catch (err) {
+                        alert('Gagal scan struk: ' + err.message);
+                    } finally {
+                        statusEl.classList.add('hidden');
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function simpanHasilScanStruk() {
+            const validItems = scannedReceiptItems.filter(i => i.nama && i.nama.trim() && Number(i.nominal) > 0);
+            if (validItems.length === 0) return alert('Tidak ada item valid untuk disimpan.');
+
+            const pelapor = userRole ? ` (${userRole})` : '';
+            const rows = validItems.map(i => ({
+                keterangan: `[STRUK] ${i.nama.trim()}${pelapor}`,
+                nominal: parseInt(i.nominal)
+            }));
+
+            const { error } = await db.from('expenses').insert(rows);
+            if (error) return alert('Gagal menyimpan ke database: ' + error.message);
+
+            showQuickToast(`✅ ${rows.length} item belanja dari struk tersimpan!`);
+            batalScanStruk();
+            loadAllData();
+        }
 
         // --- PENGATURAN LOKASI GPS BOOTH / KANTIN ---
         function getBoothLocation() {
@@ -2498,13 +2648,51 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         async function tambahResep(e) { e.preventDefault(); if (!isOwner()) return; await db.from('recipes').insert([{ product_id: parseInt(document.getElementById('recProduct').value), ingredient_id: parseInt(document.getElementById('recIngredient').value), jumlah_pakai: parseFloat(document.getElementById('recJumlah').value) }]); loadAllData(); }
         async function hapusResep(id) { if (!isOwner()) return; await db.from('recipes').delete().eq('id', id); loadAllData(); }
 
+        // --- FILTER LAPORAN PRESISI (HARI INI / SEMUA / TANGGAL / BULAN) ---
         function setFilterRekap(m) {
             rekapFilter = m;
-            document.getElementById('btnFilterToday').className = m === 'today' ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-peri text-white' : 'px-4 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-cream-border';
-            document.getElementById('btnFilterAll').className = m === 'all' ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-peri text-white' : 'px-4 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-cream-border';
+            const btnToday = document.getElementById('btnFilterToday');
+            const btnAll = document.getElementById('btnFilterAll');
+            const inpDate = document.getElementById('filterTanggal');
+            const inpMonth = document.getElementById('filterBulan');
+
+            btnToday.className = m === 'today' ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-peri text-white' : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-cream-border';
+            btnAll.className = m === 'all' ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-peri text-white' : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-stone-600 border border-cream-border';
+
+            if (m === 'today' || m === 'all') {
+                if (inpDate) inpDate.value = '';
+                if (inpMonth) inpMonth.value = '';
+            } else if (m === 'date') {
+                if (inpMonth) inpMonth.value = '';
+            } else if (m === 'month') {
+                if (inpDate) inpDate.value = '';
+            }
             renderKeuanganDanRiwayat();
         }
-        function isToday(dStr) { const d = new Date(dStr), now = new Date(); return d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }
+
+        function isToday(dStr) {
+            const d = new Date(dStr), now = new Date();
+            return d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        }
+
+        function matchRekapFilter(dStr) {
+            if (rekapFilter === 'all') return true;
+            if (rekapFilter === 'today') return isToday(dStr);
+            const d = new Date(dStr);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+
+            if (rekapFilter === 'date') {
+                const val = document.getElementById('filterTanggal')?.value;
+                return val ? `${yyyy}-${mm}-${dd}` === val : true;
+            }
+            if (rekapFilter === 'month') {
+                const val = document.getElementById('filterBulan')?.value;
+                return val ? `${yyyy}-${mm}` === val : true;
+            }
+            return true;
+        }
 
         function hitungAnalisaPenjualan(transList) {
             let cupReg = 0, cupLarge = 0, bakery = 0, totalHPP = 0, totalQtyAll = 0;
@@ -2555,8 +2743,8 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
 
         function renderKeuanganDanRiwayat() {
             const ownerMode = isOwner();
-            const tF = rekapFilter === 'today' ? allTransactions.filter(t => isToday(t.created_at)) : allTransactions;
-            const eF = rekapFilter === 'today' ? allExpenses.filter(e => isToday(e.created_at)) : allExpenses;
+            const tF = allTransactions.filter(t => matchRekapFilter(t.created_at));
+            const eF = allExpenses.filter(e => matchRekapFilter(e.created_at));
             let omzet = 0, tunai = 0, qris = 0;
             tF.forEach(t => {
                 omzet += t.total_harga;
@@ -2652,13 +2840,13 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
         async function cancelTransaksi(id) { if (!isOwner()) return; if(confirm('Batalkan?')) { await db.from('transactions').delete().eq('id', id); loadAllData(); } }
         function exportLaporanCSV() {
             let csv = 'ID,Waktu,Rincian,Metode,Total\n';
-            (rekapFilter === 'today' ? allTransactions.filter(t => isToday(t.created_at)) : allTransactions).forEach(t => { csv += `${t.id},"${new Date(t.created_at).toLocaleString('id-ID')}","${t.rincian_item.replace(/"/g, '""')}",${t.metode_bayar},${t.total_harga}\n`; });
+            allTransactions.filter(t => matchRekapFilter(t.created_at)).forEach(t => { csv += `${t.id},"${new Date(t.created_at).toLocaleString('id-ID')}","${t.rincian_item.replace(/"/g, '""')}",${t.metode_bayar},${t.total_harga}\n`; });
             const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); link.download = `Laporan_${rekapFilter}.csv`; link.click();
         }
 
         function kirimRekapShiftWA() {
-            const tF = rekapFilter === 'today' ? allTransactions.filter(t => isToday(t.created_at)) : allTransactions;
-            const eF = rekapFilter === 'today' ? allExpenses.filter(e => isToday(e.created_at)) : allExpenses;
+            const tF = allTransactions.filter(t => matchRekapFilter(t.created_at));
+            const eF = allExpenses.filter(e => matchRekapFilter(e.created_at));
             let omzet = 0, tunai = 0, qris = 0;
             tF.forEach(t => { omzet += t.total_harga; if (t.metode_bayar === 'Tunai') tunai += t.total_harga; else qris += t.total_harga; });
             const totalExp = eF.reduce((s, e) => s + e.nominal, 0);
