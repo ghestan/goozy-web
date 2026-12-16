@@ -964,6 +964,39 @@
             toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
         }
 
+        // --- COUNTER URUTAN ORDER & GELAS HARIAN (UNTUK STIKER CHECKER & EVENT) ---
+        function getTodayCounterKey() {
+            const now = new Date();
+            return `goozy_daily_cnt_${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function reserveTodayOrderNumbers(cupQty = 1) {
+            const todayTrans = allTransactions.filter(t => isToday(t.created_at));
+            const dbOrderCount = todayTrans.length;
+            let dbCupCount = 0;
+            todayTrans.forEach(t => {
+                let counted = 0;
+                if (t.items_json) {
+                    try {
+                        const items = JSON.parse(t.items_json);
+                        if (Array.isArray(items)) {
+                            items.forEach(it => { counted += Math.max(1, parseInt(it.qty || it.jumlah || 1, 10) || 1); });
+                        }
+                    } catch (e) {}
+                }
+                dbCupCount += (counted > 0 ? counted : 1);
+            });
+
+            const key = getTodayCounterKey();
+            let local = { orders: 0, cups: 0 };
+            try { local = JSON.parse(localStorage.getItem(key) || '{"orders":0,"cups":0}'); } catch (e) {}
+
+            const orderNo = Math.max(dbOrderCount, local.orders || 0) + 1;
+            const cupStart = Math.max(dbCupCount, local.cups || 0) + 1;
+            localStorage.setItem(key, JSON.stringify({ orders: orderNo, cups: cupStart + cupQty - 1 }));
+            return { dailyOrderNo: orderNo, dailyCupStart: cupStart };
+        }
+
         // --- CHECKLIST HARIAN BARISTA, KOMPRESI FOTO & REVIEW OWNER (ACC / COMMENT) ---
         function renderChecklistTab() {
             const ownerMode = isOwner();
@@ -1891,6 +1924,8 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             const harga = p.harga + (finalSize === 'Large' && !single ? 5000 : 0);
             const catatanCustom = single ? p.kategori : 'Normal Ice, Normal Sugar';
 
+            const { dailyOrderNo, dailyCupStart } = reserveTodayOrderNumbers(1);
+
             lastKantinOrder = { productId: p.id, size: finalSize, nama: p.nama_produk, single };
             const repeatBanner = document.getElementById('repeatOrderBanner');
             const repeatText = document.getElementById('repeatOrderText');
@@ -1911,24 +1946,25 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                 id: p.id, kategori: p.kategori || '', singlePrice: single, qty: 1,
                 namaAsli: p.nama_produk.replace(/[^\x00-\x7F]/g, '').trim(),
                 size: finalSize, catatanCustom, harga, orderId,
+                dailyOrderNo, dailyCupStart,
                 custNama: 'Kantin', custCatatan: '-', custWA: '',
                 kasir: (userRole || 'STAFF').toUpperCase(),
                 subtotal: harga, diskon: 0, uangDiterima: harga, kembalian: 0
             }];
 
             lastOrder = {
-                orderId, tglStr, jamStr, waktu,
+                orderId, dailyOrderNo, dailyCupStart, tglStr, jamStr, waktu,
                 custNama: 'Kantin', custCatatan: '-', custWA: '',
                 kasir: (userRole || 'STAFF').toUpperCase(),
                 metode: 'Tunai', subtotal: harga, diskon: 0, total: harga,
                 uangDiterima: harga, kembalian: 0, items: detailedItems
             };
 
-            showQuickToast(`⚡ Mencetak: ${p.nama_produk} (${single ? '1 Pcs' : finalSize})...`);
+            showQuickToast(`⚡ Mencetak #${dailyCupStart}: ${p.nama_produk} (${single ? '1 Pcs' : finalSize})...`);
 
             const printed = await cetakLabelCupDirect(lastOrder);
-            if (printed) showQuickToast(`✅ Stiker Tercetak: ${p.nama_produk} (${single ? '1 Pcs' : finalSize})`);
-            else showQuickToast(`✅ Tercatat! (Printer stiker belum terhubung)`);
+            if (printed) showQuickToast(`✅ Stiker #${dailyCupStart} Tercetak: ${p.nama_produk}`);
+            else showQuickToast(`✅ Order #${dailyOrderNo} (Gelas #${dailyCupStart}) Tercatat!`);
 
             try {
                 await db.from('transactions').insert([{ rincian_item: rincianDB, total_harga: harga, metode_bayar: 'Tunai', items_json: JSON.stringify(detailedItems) }]);
@@ -2300,6 +2336,9 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             const terima = parseInt(document.getElementById('uangDiterima').value) || total;
             if (metode === 'Tunai' && terima < total) return alert('Uang tunai kurang!');
 
+            const totalCupQty = cart.reduce((s, c) => s + (Number(c.qty) || 1), 0);
+            const { dailyOrderNo, dailyCupStart } = reserveTodayOrderNumbers(totalCupQty);
+
             const custNama = document.getElementById('custNama').value.trim() || 'Pelanggan';
             const custCatatan = document.getElementById('custCatatan').value.trim() || '-';
             const custWA = document.getElementById('custWA').value.trim();
@@ -2314,7 +2353,8 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             const detailedItems = cart.map(c => ({
                 id: c.id, kategori: c.kategori || '', singlePrice: !!c.singlePrice, qty: Number(c.qty) || 1,
                 namaAsli: c.namaAsli.replace(/[^\x00-\x7F]/g, '').trim(), size: c.size, catatanCustom: c.catatanCustom,
-                harga: c.hargaFinal, orderId, custNama, custCatatan, custWA, kasir: (userRole || 'STAFF').toUpperCase(),
+                harga: c.hargaFinal, orderId, dailyOrderNo, dailyCupStart, custNama, custCatatan, custWA,
+                kasir: (userRole || 'STAFF').toUpperCase(),
                 subtotal, diskon, uangDiterima: metode === 'Tunai' ? terima : total, kembalian: metode === 'Tunai' ? (terima - total) : 0
             }));
 
@@ -2357,11 +2397,11 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             }
 
             lastOrder = {
-                orderId, tglStr, jamStr, waktu, custNama, custCatatan, custWA, kasir: (userRole || 'STAFF').toUpperCase(),
+                orderId, dailyOrderNo, dailyCupStart, tglStr, jamStr, waktu, custNama, custCatatan, custWA, kasir: (userRole || 'STAFF').toUpperCase(),
                 metode, subtotal, diskon, total, uangDiterima: metode === 'Tunai' ? terima : total,
                 kembalian: metode === 'Tunai' ? (terima - total) : 0, items: detailedItems
             };
-            document.getElementById('receiptModalTitle').innerText = '✅ Transaksi Berhasil!';
+            document.getElementById('receiptModalTitle').innerText = `✅ Transaksi Berhasil! (Order #${dailyOrderNo})`;
             tampilkanModalStruk(); clearCart(); loadAllData();
         }
 
@@ -2389,6 +2429,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             const waMatch = t.rincian_item.match(/\[WA:\s*([0-9+]+)\]/); if (waMatch) custWA = waMatch[1].trim();
 
             let parsedItems = [], subtotal = t.total_harga, diskon = 0, uangDiterima = t.total_harga, kembalian = 0, orderId = defaultOrderId;
+            let dailyOrderNo = 1, dailyCupStart = 1;
             if (t.items_json) {
                 try {
                     const raw = JSON.parse(t.items_json);
@@ -2405,6 +2446,8 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                             };
                         });
                         if (raw[0].orderId) orderId = raw[0].orderId;
+                        if (raw[0].dailyOrderNo) dailyOrderNo = raw[0].dailyOrderNo;
+                        if (raw[0].dailyCupStart) dailyCupStart = raw[0].dailyCupStart;
                         if (raw[0].custNama) custNama = raw[0].custNama;
                         if (raw[0].custCatatan) custCatatan = raw[0].custCatatan;
                         if (raw[0].custWA) custWA = raw[0].custWA;
@@ -2418,7 +2461,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             }
             if (parsedItems.length === 0) parsedItems = [{ namaAsli: 'PESANAN GOOZY', size: 'REG', catatanCustom: t.rincian_item, harga: t.total_harga, qty: 1 }];
 
-            lastOrder = { orderId, tglStr, jamStr, waktu, custNama, custCatatan, custWA, kasir, metode: t.metode_bayar, subtotal, diskon, total: t.total_harga, uangDiterima, kembalian, items: parsedItems };
+            lastOrder = { orderId, dailyOrderNo, dailyCupStart, tglStr, jamStr, waktu, custNama, custCatatan, custWA, kasir, metode: t.metode_bayar, subtotal, diskon, total: t.total_harga, uangDiterima, kembalian, items: parsedItems };
             document.getElementById('receiptModalTitle').innerText = '🖨️ Cetak Ulang Struk #' + t.id;
             tampilkanModalStruk();
         }
@@ -2837,7 +2880,14 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
 
         async function tambahPengeluaran(e) { e.preventDefault(); if (!isOwner()) return; await db.from('expenses').insert([{ keterangan: document.getElementById('expKet').value, nominal: parseInt(document.getElementById('expNominal').value) }]); e.target.reset(); loadAllData(); }
         async function hapusExp(id) { if (!isOwner()) return; await db.from('expenses').delete().eq('id', id); loadAllData(); }
-        async function cancelTransaksi(id) { if (!isOwner()) return; if(confirm('Batalkan?')) { await db.from('transactions').delete().eq('id', id); loadAllData(); } }
+        async function cancelTransaksi(id) {
+            if (!isOwner()) return;
+            if (confirm('Batalkan transaksi ini?')) {
+                await db.from('transactions').delete().eq('id', id);
+                localStorage.removeItem(getTodayCounterKey());
+                loadAllData();
+            }
+        }
         function exportLaporanCSV() {
             let csv = 'ID,Waktu,Rincian,Metode,Total\n';
             allTransactions.filter(t => matchRekapFilter(t.created_at)).forEach(t => { csv += `${t.id},"${new Date(t.created_at).toLocaleString('id-ID')}","${t.rincian_item.replace(/"/g, '""')}",${t.metode_bayar},${t.total_harga}\n`; });
@@ -2888,6 +2938,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             out += withEscPos ? (CENTER + BOLD_ON + 'GOOZY.CO\n' + BOLD_OFF + LEFT) : '            GOOZY.CO            \n';
             out += SEP;
             out += formatLine32('Order ID', o.orderId);
+            if (o.dailyOrderNo) out += formatLine32('Order Hari Ini', `#${o.dailyOrderNo}`);
             out += formatLine32('Tanggal Transaksi', o.tglStr);
             out += formatLine32('Waktu Transaksi', o.jamStr);
             out += formatLine32('Kasir', (o.kasir || userRole || 'STAFF').toUpperCase());
@@ -2918,13 +2969,17 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             (o.items || []).forEach(i => { const count = Math.max(1, parseInt(i.qty || 1, 10) || 1); for (let k = 0; k < count; k++) labels.push(i); });
             if (labels.length === 0) labels.push({ namaAsli: 'PESANAN GOOZY', size: 'REG', catatanCustom: '-' });
 
+            const ordNo = o.dailyOrderNo || 1;
+            const cupStart = o.dailyCupStart || 1;
             const mode = document.getElementById('labelModeSelect')?.value || 'escpos_gap';
             let payload = '';
+
             if (mode === 'tspl') {
                 labels.forEach((item, idx) => {
-                    const cleanMenu = (item.namaAsli || 'MENU').replace(/"/g, ''), cleanCust = (o.custNama || 'Pelanggan').replace(/"/g, '').slice(0, 18), cleanCustom = (item.catatanCustom || '').replace(/"/g, '');
+                    const cupNo = cupStart + idx;
+                    const cleanMenu = (item.namaAsli || 'MENU').replace(/"/g, ''), cleanCust = (o.custNama || 'Pelanggan').replace(/"/g, '').slice(0, 12), cleanCustom = (item.catatanCustom || '').replace(/"/g, '');
                     payload += `SIZE 40 mm,30 mm\r\nGAP 2 mm,0 mm\r\nDIRECTION 1\r\nCLS\r\n`;
-                    payload += `TEXT 15,15,"2",0,1,1,"GOOZY.CO (${idx + 1}/${labels.length})"\r\nTEXT 15,42,"2",0,1,1,"${cleanCust}"\r\nBAR 15,66,280,2\r\n`;
+                    payload += `TEXT 15,15,"2",0,1,1,"GOOZY.CO  #${cupNo}"\r\nTEXT 15,42,"2",0,1,1,"ORD #${ordNo} (${idx + 1}/${labels.length}) ${cleanCust}"\r\nBAR 15,66,280,2\r\n`;
                     payload += `TEXT 15,78,"2",0,1,1,"${cleanMenu} [${item.size || 'REG'}]"\r\nTEXT 15,105,"1",0,1,1,"${cleanCustom.slice(0, 28)}"\r\n`;
                     if (cleanCustom.length > 28) payload += `TEXT 15,125,"1",0,1,1,"${cleanCustom.slice(28, 56)}"\r\n`;
                     payload += `TEXT 15,155,"1",0,1,1,"${o.jamStr || ''}"\r\nPRINT 1,1\r\n`;
@@ -2933,8 +2988,9 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                 const INIT = '\x1B\x40', BOLD_ON = '\x1B\x45\x01', BOLD_OFF = '\x1B\x45\x00', CUT_OR_GAP = '\x1D\x56\x42\x00';
                 payload = INIT;
                 labels.forEach((item, idx) => {
-                    payload += BOLD_ON + formatLine32('GOOZY.CO', `Cup ${idx + 1}/${labels.length}`) + BOLD_OFF;
-                    payload += `${(o.custNama || 'Pelanggan').toUpperCase()}\n--------------------------------\n`;
+                    const cupNo = cupStart + idx;
+                    payload += BOLD_ON + formatLine32('GOOZY.CO', `GELAS #${cupNo}`) + BOLD_OFF;
+                    payload += `ORD #${ordNo} (${idx + 1}/${labels.length}) - ${(o.custNama || 'Pelanggan').toUpperCase()}\n--------------------------------\n`;
                     payload += BOLD_ON + `${(item.namaAsli || 'MENU').toUpperCase()} (${(item.size || 'REG').toUpperCase()})\n` + BOLD_OFF;
                     payload += `* ${(item.catatanCustom || '').toUpperCase()}\n`;
                     if (o.custCatatan && o.custCatatan !== '-') payload += `Note: ${o.custCatatan}\n`;
@@ -3033,7 +3089,7 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             if (btn) btn.innerText = '🏷️ Cetak Stiker Cup';
             const printArea = document.getElementById('printArea');
             printArea.classList.remove('hidden');
-            printArea.innerHTML = labels.map((item, idx) => `<div class="page-break" style="font-family:monospace; font-size:11px; line-height:1.25;"><b>GOOZY.CO (Cup ${idx + 1}/${labels.length})</b><br>Pelanggan: ${o.custNama}<br>--------------------------------<br><b>${item.namaAsli} (${item.size || 'REG'})</b><br>* ${item.catatanCustom}<br>${o.jamStr || o.waktu || ''}</div>`).join('');
+            printArea.innerHTML = labels.map((item, idx) => `<div class="page-break" style="font-family:monospace; font-size:11px; line-height:1.25;"><b>GOOZY.CO — GELAS #${(o.dailyCupStart || 1) + idx}</b><br>ORD #${o.dailyOrderNo || 1} (Cup ${idx + 1}/${labels.length}) - ${o.custNama}<br>--------------------------------<br><b>${item.namaAsli} (${item.size || 'REG'})</b><br>* ${item.catatanCustom}<br>${o.jamStr || o.waktu || ''}</div>`).join('');
             window.print(); printArea.classList.add('hidden');
         }
 
