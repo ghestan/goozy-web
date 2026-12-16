@@ -2969,17 +2969,17 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
             (o.items || []).forEach(i => { const count = Math.max(1, parseInt(i.qty || 1, 10) || 1); for (let k = 0; k < count; k++) labels.push(i); });
             if (labels.length === 0) labels.push({ namaAsli: 'PESANAN GOOZY', size: 'REG', catatanCustom: '-' });
 
-            const ordNo = o.dailyOrderNo || 1;
             const cupStart = o.dailyCupStart || 1;
             const mode = document.getElementById('labelModeSelect')?.value || 'escpos_gap';
+            const judulAcara = 'TASMIYAH NAEL MAIDAR NUZAIMI';
             let payload = '';
 
             if (mode === 'tspl') {
                 labels.forEach((item, idx) => {
                     const cupNo = cupStart + idx;
-                    const cleanMenu = (item.namaAsli || 'MENU').replace(/"/g, ''), cleanCust = (o.custNama || 'Pelanggan').replace(/"/g, '').slice(0, 12), cleanCustom = (item.catatanCustom || '').replace(/"/g, '');
+                    const cleanMenu = (item.namaAsli || 'MENU').replace(/"/g, ''), cleanCustom = (item.catatanCustom || '').replace(/"/g, '');
                     payload += `SIZE 40 mm,30 mm\r\nGAP 2 mm,0 mm\r\nDIRECTION 1\r\nCLS\r\n`;
-                    payload += `TEXT 15,15,"2",0,1,1,"GOOZY.CO  #${cupNo}"\r\nTEXT 15,42,"2",0,1,1,"ORD #${ordNo} (${idx + 1}/${labels.length}) ${cleanCust}"\r\nBAR 15,66,280,2\r\n`;
+                    payload += `TEXT 15,15,"2",0,1,1,"GOOZY.CO  #${cupNo}"\r\nTEXT 15,44,"1",0,1,1,"${judulAcara}"\r\nBAR 15,66,280,2\r\n`;
                     payload += `TEXT 15,78,"2",0,1,1,"${cleanMenu} [${item.size || 'REG'}]"\r\nTEXT 15,105,"1",0,1,1,"${cleanCustom.slice(0, 28)}"\r\n`;
                     if (cleanCustom.length > 28) payload += `TEXT 15,125,"1",0,1,1,"${cleanCustom.slice(28, 56)}"\r\n`;
                     payload += `TEXT 15,155,"1",0,1,1,"${o.jamStr || ''}"\r\nPRINT 1,1\r\n`;
@@ -2989,8 +2989,8 @@ Cocokkan nama menu dan bahan secara cerdas meskipun ada sedikit typo atau singka
                 payload = INIT;
                 labels.forEach((item, idx) => {
                     const cupNo = cupStart + idx;
-                    payload += BOLD_ON + formatLine32('GOOZY.CO', `GELAS #${cupNo}`) + BOLD_OFF;
-                    payload += `ORD #${ordNo} (${idx + 1}/${labels.length}) - ${(o.custNama || 'Pelanggan').toUpperCase()}\n--------------------------------\n`;
+                    payload += BOLD_ON + formatLine32('GOOZY.CO', `#${cupNo}`) + BOLD_OFF;
+                    payload += `${judulAcara}\n--------------------------------\n`;
                     payload += BOLD_ON + `${(item.namaAsli || 'MENU').toUpperCase()} (${(item.size || 'REG').toUpperCase()})\n` + BOLD_OFF;
                     payload += `* ${(item.catatanCustom || '').toUpperCase()}\n`;
                     if (o.custCatatan && o.custCatatan !== '-') payload += `Note: ${o.custCatatan}\n`;
